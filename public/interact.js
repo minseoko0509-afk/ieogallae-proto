@@ -181,6 +181,13 @@
     function syncPush() {
       pushOn = flag('a3')
       setLook(push, pushOn)
+      // 방금 웹 푸시를 허용하고 돌아왔으면 웹 푸시만 선택된 상태로
+      if (flag('a3:just')) {
+        flag('a3:just', false)
+        mailOn = false
+        setLook(mail, false)
+        if (mailBox) mailBox.style.display = 'none'
+      }
     }
     syncPush()
     window.addEventListener('pageshow', syncPush)
@@ -188,40 +195,7 @@
     on(byText('초대장 꾸미기'), function () { location.href = mailOn || pushOn ? '/a3-c' : '/a3-m' })
   }
 
-  // ---------- A3-C 처음으로 + 테이프 ----------
-  if (id === 'a3-c') {
-    on(byText('처음으로'), function () { location.reload() })
-    var tapes = $$('.tape-btn').filter(function (b) { return b.getAttribute('data-tape') !== 'none' })
-    var none = $$('.tape-btn[data-tape="none"]')[0]
-    var tl = document.getElementById('tape-tl'), tr = document.getElementById('tape-tr')
-    var picked = tapes.filter(function (b) { return b.classList.contains('bg-yellow') })
-    function look(b, v) {
-      b.classList.toggle('bg-yellow', v); b.classList.toggle('border-primary', v)
-      b.classList.toggle('bg-surface', !v); b.classList.toggle('border-border', !v)
-    }
-    function paint() {
-      tapes.forEach(function (b) { look(b, picked.indexOf(b) >= 0) })
-      ;[tl, tr].forEach(function (svg, i) {
-        var b = picked[i]
-        if (!b) { svg.classList.add('hidden'); return }
-        var src = b.querySelector('svg')
-        svg.setAttribute('viewBox', src.getAttribute('viewBox'))
-        svg.setAttribute('preserveAspectRatio', 'none')
-        svg.innerHTML = src.innerHTML
-        svg.classList.remove('hidden')
-      })
-    }
-    // Stitch 원래 테이프 코드보다 먼저 받아서 대신 처리한다
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('.tape-btn')
-      if (!b) return
-      e.stopPropagation()
-      if (b === none) picked = []
-      else if (picked.indexOf(b) >= 0) picked.splice(picked.indexOf(b), 1)
-      else { picked.push(b); if (picked.length > 2) picked.shift() }
-      paint()
-    }, true)
-  }
+  // A3-C 초대장 꾸미기는 decorate.js
 
   // ---------- A4 링크 복사 ----------
   if (id === 'a4') {
@@ -298,7 +272,9 @@
     // 어디서 왔는지(A3, B5-N) 기억해 두고, 돌아가면 그 화면에서 웹 푸시가 선택돼 있게
     var from = ''
     try { from = new URL(document.referrer).pathname.replace(/^\//, '').replace(/\.html$/, '') } catch (e) {}
-    on(byText('알림 허용했어'), function () { if (from === 'a3' || from === 'b5-n') flag(from, true) })
+    on(byText('알림 허용했어'), function () {
+      if (from === 'a3' || from === 'b5-n') { flag(from, true); flag(from + ':just', true) }
+    })
     var tabs = $$('[role="tab"]')
     var steps = $$('p').filter(function (p) { return /→|알림 허용/.test(text(p)) && !p.children.length })
     var IOS = steps.map(function (p) { return p.textContent })

@@ -5,6 +5,7 @@
 - `stitch/`: Stitch에서 내보낸 원본 (화면별 `code.html`, 디자인 시스템 `low_fi_wireframe_system.md`)
 - `public/nav.js`: 버튼과 화면 연결표. 연결을 바꾸려면 여기의 `LINKS`만 고치면 된다.
 - `public/interact.js`: 화면 안에서 바뀌는 동작 (선택, 토글, 인원 수, 달력 범위, 테이프, 캡처 추가, 복사, 캘린더 추가). 같은 화면에 있는 Stitch 스타일만 옮겨 쓴다.
+- `public/decorate.js`: A3-C 초대장 꾸미기 (테이프·스티커·사진 옮기기, 갤러리 사진, 픽셀 펜).
 - `scripts/build.mjs`: 원본을 `dist/`로 옮기면서 tailwind CDN 대신 미리 빌드한 CSS를 붙인다. 화면 모양은 바꾸지 않는다.
 
 ## 실행
