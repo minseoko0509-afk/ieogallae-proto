@@ -84,15 +84,7 @@
         seat.style.zIndex = y < 40 ? 10 : y < 100 ? 20 : 30
         if (scale !== 1) seat.style.transform = 'scale(' + scale + ')'
         var tag = seat.querySelector('.b6-nametag')
-        if (tag) {
-          tag.textContent = NAMES[k]
-          seat.style.cursor = 'pointer'
-          seat.addEventListener('click', function () {
-            var t = this.querySelector('.b6-nametag'), was = t.classList.contains('hidden')
-            $$('.b6-nametag').forEach(function (x) { x.classList.add('hidden') })
-            if (was) t.classList.remove('hidden')
-          })
-        }
+        if (tag) tag.textContent = NAMES[k] // 누르면 이름표: interact.js
         box.appendChild(seat)
       }
     }

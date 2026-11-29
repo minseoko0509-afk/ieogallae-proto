@@ -36,7 +36,6 @@
       // 같은 캐릭터인 친구가 있으면 그 친구는 내가 원래 앉던 캐릭터로 바꿔 겹치지 않게
       var LABEL = { bbiru: '삐루', cat: '고양이', rabbit: '토끼', duck: '오리', penguin: '펭귄', seal: '물범', sheep: '양' }
       $$('img[alt="' + LABEL[ch] + '"]').forEach(function (o) { if (o !== img) { o.src = img.src; o.alt = img.alt } })
-      el.classList.remove('hidden') // 내 이름표는 처음부터 보이게
     }
     img.src = '/chars/' + ch + '.png'; img.alt = LABEL_ME()
   })

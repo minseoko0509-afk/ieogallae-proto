@@ -641,6 +641,18 @@
     })
   }
 
+  // ---------- B6 캐릭터를 누르면 이름표 (다시 누르면 숨김, 한 번에 하나만) ----------
+  if (id === 'b6') {
+    $$('.b6-nametag').forEach(function (tag) {
+      var seat = tag.parentElement
+      on(seat, function () {
+        var was = tag.classList.contains('hidden')
+        $$('.b6-nametag').forEach(function (t) { t.classList.add('hidden') })
+        if (was) tag.classList.remove('hidden')
+      })
+    })
+  }
+
   // ---------- B6, C1 다시 공유 ----------
   if (id === 'b6' || id === 'c1') on(byText('다시 공유'), function () { share(this) })
 
