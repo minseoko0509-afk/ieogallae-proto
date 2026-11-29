@@ -1,0 +1,85 @@
+// Stitch에서 내보낸 화면(stitch/*/code.html)을 그대로 dist/에 옮긴다.
+// 바꾸는 것은 세 가지뿐이다.
+//   1. tailwind CDN 스크립트 -> 미리 빌드한 /tw.css
+//   2. Stitch가 표시한 화면 높이(data-stitch-vh)를 실제 폰 화면 높이로
+//   3. 버튼 연결용 /nav.js 추가
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+
+const SRC = 'stitch'
+const OUT = 'dist'
+
+// Stitch 폴더 이름 -> 화면 ID (주소에도 그대로 쓴다)
+const SCREENS = {
+  s0_splash: 's0',
+  l0_landing: 'l0',
+  a1_basic_info: 'a1',
+  a2_response_settings: 'a2',
+  a3_deadline_alerts: 'a3',
+  a3_m_modal: 'a3-m',
+  a3_c_invite_decorate: 'a3-c',
+  a4_created_share: 'a4',
+  b1_invite_landing: 'b1',
+  b1_l_late_response: 'b1-l',
+  b2_name_input: 'b2',
+  b3_calendar_upload: 'b3',
+  b4_analyzing: 'b4',
+  b5_double_check: 'b5',
+  b5_m_manual_check: 'b5-m',
+  b5_n_notification_setup: 'b5-n',
+  b5_s_day_bottom_sheet: 'b5-s',
+  b5_t_web_push_tutorial: 'b5-t',
+  b6_submitted: 'b6',
+  c1_status_under_70: 'c1',
+  c2_tentative_result_70: 'c2',
+  c2_s_date_detail_bottom_sheet: 'c2-s',
+  c3_confirm_host_only: 'c3',
+  c3_d_deadline_passed: 'c3-d',
+  d1_confirmed: 'd1',
+  d2_share_bottom_sheet: 'd2',
+  og_1_invite_1200x630: 'og-1',
+  og_2_confirmed_1200x630: 'og-2',
+}
+
+rmSync(OUT, { recursive: true, force: true })
+mkdirSync(OUT, { recursive: true })
+cpSync('public', OUT, { recursive: true })
+
+const list = []
+for (const dir of readdirSync(SRC)) {
+  const file = `${SRC}/${dir}/code.html`
+  if (!existsSync(file)) continue
+  const id = SCREENS[dir]
+  if (!id) throw new Error(`화면 ID가 없는 Stitch 폴더: ${dir}`)
+  let html = readFileSync(file, 'utf8')
+  const title = (html.match(/<title>(.*?)<\/title>/) || [])[1] || id
+  html = html
+    .replace(/<script src="https:\/\/cdn\.tailwindcss\.com[^"]*"><\/script>/, '<link rel="stylesheet" href="/tw.css">')
+    .replace(/<script id="tailwind-config">[\s\S]*?<\/script>/, '')
+    .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
+      `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
+    .replace('<body', `<body data-screen="${id}"`)
+    .replace('</body>', '<script src="/nav.js"></script>\n</body>')
+  writeFileSync(`${OUT}/${id}.html`, html)
+  list.push({ id, title })
+}
+
+// 첫 화면은 S0 스플래시
+writeFileSync(`${OUT}/index.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<meta http-equiv="refresh" content="0; url=/s0"><title>이어갈래?</title></head><body></body></html>\n`)
+
+// 확인용 화면 목록
+const order = Object.values(SCREENS)
+list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+writeFileSync(`${OUT}/screens.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>화면 목록 — 이어갈래?</title>
+<link rel="stylesheet" href="/tw.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head><body class="bg-surface text-on-surface font-body">
+<main class="w-full max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-sm">
+<h1 class="font-title text-title-lg">화면 목록</h1>
+${list.map((s) => `<a class="block bg-surface-subtle border-[1.5px] border-border px-gutter-md py-gutter-sm text-body-md" href="/${s.id}">${s.title.replace(/ — 이어갈래\?$/, '')}</a>`).join('\n')}
+</main></body></html>\n`)
+
+execSync(`npx tailwindcss -c tailwind.config.cjs -i scripts/tailwind.in.css -o ${OUT}/tw.css --minify`, { stdio: 'inherit' })
+console.log(`${list.length}개 화면을 ${OUT}/에 만들었어`)

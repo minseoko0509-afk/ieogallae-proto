@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A3-M Modal — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-lg overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Underlying A3 screen -->
+    <div class="flex flex-col gap-gutter-lg" aria-hidden="true">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">A3</span>
+            <span class="min-w-[44px] min-h-[44px] flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+            </span>
+          </div>
+          <span class="font-caption text-caption-sm text-on-surface tabular-nums">3 / 4</span>
+        </div>
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <div class="h-2 bg-primary border-[1.5px] border-border"></div>
+          <div class="h-2 bg-primary border-[1.5px] border-border"></div>
+          <div class="h-2 bg-primary border-[1.5px] border-border"></div>
+          <div class="h-2 bg-surface-subtle border-[1.5px] border-border"></div>
+        </div>
+      </header>
+
+      <div class="flex flex-col gap-section pt-gutter-xs">
+        <p class="font-title text-title-lg text-on-surface">언제까지 답 받을까?</p>
+        <div class="w-full min-h-[44px] px-gutter-md py-2 rounded bg-surface border-[1.5px] border-border flex items-center justify-between">
+          <span class="font-body text-body-md text-on-surface">12월 10일 (목)</span>
+          <svg class="w-5 h-5" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="3" y="0" width="1" height="2" fill="#3B2A6B"></rect>
+            <rect x="8" y="0" width="1" height="2" fill="#3B2A6B"></rect>
+            <rect x="1" y="1" width="10" height="10" fill="#3B2A6B"></rect>
+            <rect x="2" y="2" width="8" height="2" fill="#FF5FA2"></rect>
+            <rect x="2" y="4" width="8" height="6" fill="#FFFFFF"></rect>
+            <rect x="3" y="5" width="2" height="2" fill="#FFE27A"></rect>
+            <rect x="6" y="5" width="1" height="1" fill="#3B2A6B"></rect>
+            <rect x="8" y="5" width="1" height="1" fill="#3B2A6B"></rect>
+            <rect x="4" y="8" width="1" height="1" fill="#3B2A6B"></rect>
+            <rect x="6" y="8" width="1" height="1" fill="#3B2A6B"></rect>
+          </svg>
+        </div>
+        <div class="w-full rounded-lg bg-surface border-[1.5px] border-border p-gutter-lg flex flex-col gap-gutter-md">
+          <p class="font-body text-body-bold text-on-surface">결과 나오면 알려줄게</p>
+          <p class="font-caption text-caption-sm text-on-surface">70% 모였을 때 · 전원 응답 · 마감 때</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-gutter-lg pb-gutter-xs aria-hidden=" true"">
+      <div class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+        <span class="font-body text-body-bold">초대장 만들기</span>
+      </div>
+    </div>
+
+    <!-- Dimmed overlay + centered modal -->
+    <div class="absolute inset-0 bg-primary/40 z-20 flex flex-col justify-between p-page-margin">
+      <div class="flex items-center">
+        <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface px-gutter-sm py-gutter-xs rounded-sm bg-surface border-[1.5px] border-border">A3-M</span>
+      </div>
+
+      <div class="flex items-center justify-center my-auto">
+        <div role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="a3m-title" aria-describedby="a3m-desc" class="w-full max-w-[330px] rounded-lg bg-surface border-[1.5px] border-border p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 id="a3m-title" data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface text-balance">
+              결과 나와도 알림을 못 받을 수 있어. 괜찮아?
+            </h2>
+            <p id="a3m-desc" data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface text-pretty">
+              관리 링크를 잃어버리면 확정을 못 할 수도 있어
+            </p>
+          </div>
+
+          <footer class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="min-h-[44px] px-gutter-sm py-2 rounded bg-surface text-on-surface border-[1.5px] border-border flex items-center justify-center">
+              <span data-design-text-token="body-bold" class="font-body text-body-bold">응, 괜찮아</span>
+            </button>
+            <button type="button" class="min-h-[44px] px-gutter-sm py-2 bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),3px_3px_0_#3B2A6B] flex items-center justify-center">
+              <span data-design-text-token="body-bold" class="font-body text-body-bold">알림 설정할래</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+
+      <div class="h-[24px]"></div>
+    </div>
+  </div>
+
+
+</body></html>

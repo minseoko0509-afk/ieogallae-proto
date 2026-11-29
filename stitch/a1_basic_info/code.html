@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A1 Basic info — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">A1</span>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="뒤로 가기" class="min-w-[44px] min-h-[44px] rounded flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+            </button>
+          </div>
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">1 / 4</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-gutter-xs" aria-label="진행 단계 4단계 중 1단계">
+          <div class="h-2 bg-primary border-[1.5px] border-border"></div>
+          <div class="h-2 bg-surface-subtle border-[1.5px] border-border"></div>
+          <div class="h-2 bg-surface-subtle border-[1.5px] border-border"></div>
+          <div class="h-2 bg-surface-subtle border-[1.5px] border-border"></div>
+        </div>
+      </header>
+
+      <main class="flex flex-col gap-section pt-gutter-sm">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">어떤 약속이야?</h1>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface">약속 이름</span>
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">9/20</span>
+            </div>
+            <input type="text" value="연말 방어회 모임" class="w-full min-h-[44px] px-gutter-md py-2 rounded bg-surface border-[1.5px] border-border font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface">내 이름</span>
+            <input type="text" value="민서" class="w-full min-h-[44px] px-gutter-md py-2 rounded bg-surface border-[1.5px] border-border font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+          </label>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface">인원 수 (2~15명)</span>
+            <div class="w-full rounded bg-surface border-[1.5px] border-border px-gutter-md py-gutter-sm flex items-center justify-between">
+              <button type="button" aria-label="인원 수 줄이기" class="min-w-[44px] min-h-[44px] bg-surface-subtle border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="1" y="3" width="6" height="2" fill="#3B2A6B"></rect>
+                </svg>
+              </button>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">6</span>
+              <button type="button" aria-label="인원 수 늘리기" class="min-w-[44px] min-h-[44px] bg-yellow border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="1" y="3" width="6" height="2" fill="#3B2A6B"></rect>
+                  <rect x="3" y="1" width="2" height="6" fill="#3B2A6B"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="filled" class="w-full rounded bg-surface-subtle border-[1.5px] border-border p-gutter-lg flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-subtle" aria-hidden="true">info</span>
+            <p data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle">6명 중 5명(70%)이 답하면 결과가 나와</p>
+          </article>
+        </div>
+      </main>
+    </div>
+
+    <footer class="pt-gutter-lg pb-gutter-xs">
+      <button data-component-id="button-pixel" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+        <span data-design-text-token="body-bold" class="font-body text-body-bold">다음</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>
