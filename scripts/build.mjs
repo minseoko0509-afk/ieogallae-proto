@@ -57,6 +57,8 @@ for (const l of ['kor', 'eng']) {
   cpSync(`node_modules/@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`, `${OCR}/lang/${l}.traineddata.gz`)
 }
 
+// 배포할 때마다 바뀌는 번호를 붙여, 폰 브라우저가 예전 스크립트를 그대로 쓰지 않게 한다
+const V = Date.now().toString(36)
 const list = []
 for (const dir of readdirSync(SRC)) {
   const file = `${SRC}/${dir}/code.html`
@@ -66,12 +68,12 @@ for (const dir of readdirSync(SRC)) {
   let html = readFileSync(file, 'utf8')
   const title = (html.match(/<title>(.*?)<\/title>/) || [])[1] || id
   html = html
-    .replace(/<script src="https:\/\/cdn\.tailwindcss\.com[^"]*"><\/script>/, '<link rel="stylesheet" href="/tw.css">')
+    .replace(/<script src="https:\/\/cdn\.tailwindcss\.com[^"]*"><\/script>/, '<link rel="stylesheet" href="/tw.css?v=' + V + '">')
     .replace(/<script id="tailwind-config">[\s\S]*?<\/script>/, '')
     .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
       `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', '<script src="/people.js"></script>\n<script src="/me.js"></script>\n<script src="/settings.js"></script>\n<script src="/calread.js"></script>\n<script src="/calscreens.js"></script>\n<script src="/results.js"></script>\n<script src="/interact.js"></script>\n<script src="/decorate.js"></script>\n<script src="/nav.js"></script>\n</body>')
+    .replace('</body>', '<script src="/people.js?v=' + V + '"></script>\n<script src="/me.js?v=' + V + '"></script>\n<script src="/settings.js?v=' + V + '"></script>\n<script src="/calread.js?v=' + V + '"></script>\n<script src="/calscreens.js?v=' + V + '"></script>\n<script src="/results.js?v=' + V + '"></script>\n<script src="/interact.js?v=' + V + '"></script>\n<script src="/decorate.js?v=' + V + '"></script>\n<script src="/nav.js?v=' + V + '"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }
