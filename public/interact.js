@@ -325,15 +325,15 @@
     } catch (e) {}
     var ogBox = $$('div.col-span-5')[0]
     if (ogPic && ogBox) {
-      // 그림 칸을 조금 넓히고(5→6칸) 칸을 꽉 채워서 크게
-      ogBox.className = 'col-span-6 h-[360px] rounded-lg bg-yellow border-[1.5px] border-border overflow-hidden flex items-center justify-center'
-      if (ogBox.nextElementSibling) { ogBox.nextElementSibling.classList.remove('col-span-7'); ogBox.nextElementSibling.classList.add('col-span-6') }
+      // 그림 칸을 넓혀서(5→7칸) 꾸민 그림 전체를 크게
+      ogBox.className = 'col-span-7 h-[360px] rounded-lg bg-yellow border-[1.5px] border-border overflow-hidden flex items-center justify-center'
+      if (ogBox.nextElementSibling) { ogBox.nextElementSibling.classList.remove('col-span-7'); ogBox.nextElementSibling.classList.add('col-span-5') }
       ogBox.innerHTML = ''
       var ogImg = document.createElement('img')
       ogImg.alt = '꾸민 초대장'
       // 노란 바탕 여백을 잘라내서 캐릭터와 꾸민 것들이 크게 보이게
       cropToContent(ogPic, function (url) { ogImg.src = url })
-      ogImg.className = 'block w-full h-full object-cover'
+      ogImg.className = 'block w-full h-full object-contain' // 잘라낸 그림 전체가 보이게
       ogBox.appendChild(ogImg)
     }
     if (ogMsg) retext(/우리 이어갈래\? 되는 날 알려줘!?/, function () { return ogMsg })
@@ -446,9 +446,9 @@
     fieldBox.replaceWith(nameInput)
 
     // 내 캐릭터 고르기 (뒤 화면에서 내 자리·이름표에 들어간다, me.js)
-    var CHARS = [['bbiru', '삐루'], ['cat', '냥냥'], ['rabbit', '토비'], ['duck', '삐삐'], ['penguin', '펭귄'], ['seal', '둥둥'], ['sheep', '몽실']]
-    // 먼저 답한 친구들이 고른 캐릭터는 못 고른다 (B6 자리 예시: 주최자 삐루, 서윤 냥냥, 하린 토비)
-    var TAKEN = { bbiru: IG.get('host'), cat: '서윤', rabbit: '하린' }
+    var CHARS = [['bbiru', '삐루'], ['cat', '냥냥'], ['rabbit', '토비'], ['duck', '삐삐'], ['penguin', '펭구'], ['seal', '둥둥'], ['sheep', '몽실']]
+    // 이미 누가 고른 캐릭터는 못 고른다 (지금은 주최자 삐루만)
+    var TAKEN = { bbiru: IG.get('host') }
     var myChar = 'penguin'
     try { myChar = localStorage.getItem('ieogallae:char') || 'penguin' } catch (e) {}
     if (TAKEN[myChar]) myChar = 'penguin'
