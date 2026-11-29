@@ -166,18 +166,23 @@
     var mins = 18 * 60
     var timeText = timeBox.querySelector('span')
     function hhmm() { return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0') }
-    function showTime() { timeText.textContent = hhmm(); caption.textContent = '마감일 ' + hhmm() + '에 마감돼' }
+    // 정한 시각은 B1 초대 화면 '응답 마감'에 같이 보인다
+    function saveTime(v) { try { if (v) localStorage.setItem('ieogallae:deadline-time', hhmm()); else localStorage.removeItem('ieogallae:deadline-time') } catch (e) {} }
+    function showTime() { timeText.textContent = hhmm(); caption.textContent = '마감일 ' + hhmm() + '에 마감돼'; saveTime(true) }
     var tb = timeBox.querySelectorAll('button')
     on(tb[0], function () { mins = (mins + 1440 - 30) % 1440; showTime() })
     on(tb[1], function () { mins = (mins + 30) % 1440; showTime() })
-    on(sw, function () {
-      var v = sw.getAttribute('aria-checked') !== 'true'
+    function setSwitch(v) {
       sw.setAttribute('aria-checked', String(v))
       sw.classList.toggle('bg-border', !v); sw.classList.toggle('bg-primary', v)
       sw.classList.toggle('justify-start', !v); sw.classList.toggle('justify-end', v)
       timeBox.style.display = v ? '' : 'none'
-      if (v) showTime(); else caption.textContent = captionOff
-    })
+      if (v) showTime(); else { caption.textContent = captionOff; saveTime(false) }
+    }
+    on(sw, function () { setSwitch(sw.getAttribute('aria-checked') !== 'true') })
+    var savedTime = null
+    try { savedTime = localStorage.getItem('ieogallae:deadline-time') } catch (e) {}
+    if (savedTime && /^\d\d:\d\d$/.test(savedTime)) { mins = +savedTime.slice(0, 2) * 60 + +savedTime.slice(3); setSwitch(true) }
 
     // 알림: 이메일 / 웹 푸시 (둘 다 켤 수 있다)
     var mail = byText('이메일로 받기'), push = byText('웹 푸시로 받기')
@@ -234,6 +239,50 @@
   }
   if (id === 'b1') placeInvite($$('main > div.h-\\[168px\\]')[0],
     'relative w-full rounded-lg bg-yellow border-[1.5px] border-border overflow-hidden')
+
+  // 글자 조각 하나만 바꾸기
+  function retext(re, to) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (w.nextNode()) {
+      var n = w.currentNode
+      if (re.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(re, to); return n }
+    }
+  }
+  // A3-C에서 고친 초대 멘트
+  var MSG = null
+  try { MSG = localStorage.getItem('ieogallae:msg') } catch (e) {}
+
+  if (id === 'b1') {
+    retext(/모임에 초대했어(?!!)/, '모임에 초대했어!')
+    // A3에서 마감 시각을 정했으면 응답 마감 날짜 옆에 시각도
+    var dl = null
+    try { dl = localStorage.getItem('ieogallae:deadline-time') } catch (e) {}
+    if (dl) retext(/^(\s*\d+월 \d+일 \([^)]+\))\s*$/, '$1 ' + dl)
+  }
+  if (id === 'a4' && MSG) retext(/우리 이어갈래\? 되는 날 알려줘/, function () { return MSG })
+  if (id === 'b2') retext(/단톡방에서 부르는 이름이면 돼/, '단톡방에서 부르는 이름이나 별명으로 써줘')
+
+  // ---------- OG-1 링크 미리보기 카드 ----------
+  // A3-C에서 꾸민 초대장과 멘트를 그대로 넣는다. ?preview면 A3-C에서 방금 꾸민 것(완성 전)
+  if (id === 'og-1') {
+    var preview = /[?&]preview\b/.test(location.search)
+    var ogPic = null, ogMsg = MSG
+    try {
+      ogPic = localStorage.getItem(preview ? 'ieogallae:invite-preview' : 'ieogallae:invite')
+      if (preview) ogMsg = localStorage.getItem('ieogallae:msg-preview') || ogMsg
+    } catch (e) {}
+    var ogBox = $$('div.col-span-5')[0]
+    if (ogPic && ogBox) {
+      ogBox.className = 'col-span-5 h-[360px] rounded-lg bg-yellow border-[1.5px] border-border overflow-hidden flex items-center justify-center'
+      ogBox.innerHTML = ''
+      var ogImg = document.createElement('img')
+      ogImg.src = ogPic
+      ogImg.alt = '꾸민 초대장'
+      ogImg.className = 'block w-full h-full object-contain'
+      ogBox.appendChild(ogImg)
+    }
+    if (ogMsg) retext(/우리 이어갈래\? 되는 날 알려줘!?/, function () { return ogMsg })
+  }
 
   // ---------- A4 링크 복사 ----------
   if (id === 'a4') {

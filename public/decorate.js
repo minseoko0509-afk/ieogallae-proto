@@ -330,6 +330,7 @@
     return out.toDataURL('image/png')
   }
   async function finish() {
+    saveMsg()
     try {
       var url = await renderInvite()
       localStorage.setItem('ieogallae:invite', url)
@@ -337,6 +338,78 @@
       try { localStorage.removeItem('ieogallae:invite') } catch (e2) {}
     }
     location.href = '/a4'
+  }
+
+  // ---------- 초대 멘트: 직접 고칠 수 있게 ----------
+  var DEFAULT_MSG = '우리 이어갈래? 되는 날 알려줘'
+  var msgP = $$('p').filter(function (p) { return p.textContent.trim() === DEFAULT_MSG })[0]
+  var msgInput = document.createElement('input')
+  msgInput.type = 'text'
+  msgInput.maxLength = 30
+  msgInput.placeholder = DEFAULT_MSG
+  msgInput.setAttribute('aria-label', '초대 멘트')
+  try { msgInput.value = localStorage.getItem('ieogallae:msg') || DEFAULT_MSG } catch (e) { msgInput.value = DEFAULT_MSG }
+  msgInput.className = 'w-full min-w-0 p-0 px-1 bg-surface-subtle border-0 border-b-[1.5px] border-dashed border-border font-caption text-caption-sm text-on-surface focus:ring-0 focus:border-primary'
+  if (msgP) {
+    msgP.replaceWith(msgInput)
+    msgInput.parentElement.classList.add('flex-1', 'min-w-0')
+    var hint = document.createElement('span')
+    hint.className = 'font-caption text-caption-sm text-muted'
+    hint.textContent = '멘트를 눌러서 고칠 수 있어'
+    msgInput.insertAdjacentElement('afterend', hint)
+  }
+  function msgValue() { return msgInput.value.trim() || DEFAULT_MSG }
+  function saveMsg() { try { localStorage.setItem('ieogallae:msg', msgValue()) } catch (e) {} }
+  msgInput.addEventListener('input', saveMsg)
+  msgInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') msgInput.blur() })
+
+  // ---------- 미리보기: 링크 미리보기 카드(OG-1)에 지금 꾸민 그대로 ----------
+  var badge = $$('span').filter(function (s) { return s.textContent.trim() === '미리보기' && !s.children.length })[0]
+  if (badge) {
+    var pb = document.createElement('button')
+    pb.type = 'button'
+    pb.className = badge.className + ' shadow-[2px_2px_0_#3B2A6B] min-h-[32px] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
+    pb.textContent = '미리보기'
+    badge.replaceWith(pb)
+    pb.addEventListener('click', openPreview)
+  }
+  async function openPreview() {
+    try {
+      localStorage.setItem('ieogallae:invite-preview', await renderInvite())
+      localStorage.setItem('ieogallae:msg-preview', msgValue())
+    } catch (e) {}
+    var W = 1200, H = 630
+    var wrap = document.createElement('div')
+    wrap.className = 'fixed inset-0 z-50 bg-[#3B2A6B]/60 flex flex-col items-center justify-center gap-gutter-md px-page-margin'
+    wrap.setAttribute('role', 'dialog')
+    wrap.setAttribute('aria-label', '초대장 미리보기')
+    var cap = document.createElement('p')
+    cap.className = 'font-body text-body-bold text-on-deep-purple'
+    cap.textContent = '단톡방에 이렇게 보여'
+    var frame = document.createElement('div')
+    frame.className = 'w-full max-w-[358px] border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] bg-surface overflow-hidden relative'
+    var ifr = document.createElement('iframe')
+    ifr.src = '/og-1?preview=' + Date.now()
+    ifr.title = 'OG-1 초대 미리보기'
+    ifr.setAttribute('scrolling', 'no')
+    ifr.style.cssText = 'width:' + W + 'px;height:' + H + 'px;border:0;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none'
+    frame.appendChild(ifr)
+    var close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'min-h-[44px] px-gutter-lg bg-yellow border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] font-body text-body-bold text-on-yellow'
+    close.textContent = '닫기'
+    wrap.appendChild(cap); wrap.appendChild(frame); wrap.appendChild(close)
+    document.body.appendChild(wrap)
+    function fit() {
+      var s = frame.clientWidth / W
+      ifr.style.transform = 'scale(' + s + ')'
+      frame.style.height = H * s + 'px'
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    function done() { window.removeEventListener('resize', fit); wrap.remove() }
+    close.addEventListener('click', done)
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) done() })
   }
 
   // ---------- 버튼 클릭: Stitch 원래 스크립트보다 먼저 받아서 처리 ----------
