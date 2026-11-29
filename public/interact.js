@@ -81,6 +81,44 @@
     else copy(SHARE_URL, btn)
   }
 
+  // ---------- S0 삐루 눈 깜빡임 ----------
+  // 그림 3장(뜬 눈 → 반쯤 → 감은 눈)을 겹쳐 두고 한 칸씩 바꾼다. 부드럽게 넘기지 않아서 픽셀 애니메이션처럼 보인다.
+  if (id === 's0') {
+    var bird = $$('img[alt="이어갈래 마스코트 삐루"]')[0]
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (bird && !still) {
+      var box = bird.parentElement
+      box.style.position = 'relative'
+      var layer = function (name) {
+        var im = document.createElement('img')
+        im.src = '/chars/bbiru-s0-' + name + '.png'; im.alt = ''; im.setAttribute('aria-hidden', 'true')
+        im.className = bird.className
+        im.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden'
+        box.appendChild(im)
+        return im
+      }
+      var half = layer('half'), shut = layer('closed')
+      var show = function (k) {
+        half.style.visibility = k === 1 ? 'visible' : 'hidden'
+        shut.style.visibility = k === 2 ? 'visible' : 'hidden'
+        bird.style.visibility = k ? 'hidden' : '' // 겹치면 반투명 그림자가 진해지니 원래 그림은 잠깐 숨긴다
+      }
+      var blink = function (twice) {
+        var seq = [1, 2, 2, 1, 0], i = 0
+        var step = function () {
+          show(seq[i++])
+          if (i < seq.length) setTimeout(step, 70)
+          else if (twice) setTimeout(function () { blink(false) }, 160)
+        }
+        step()
+      }
+      var loop = function () {
+        setTimeout(function () { blink(Math.random() < 0.3); loop() }, 1800 + Math.random() * 1800)
+      }
+      setTimeout(function () { blink(false); loop() }, 700)
+    }
+  }
+
   // ---------- A1 인원 수 ----------
   if (id === 'a1') {
     var num = $$('span.tabular-nums').filter(function (s) { return /^\d+$/.test(text(s)) })[0]
