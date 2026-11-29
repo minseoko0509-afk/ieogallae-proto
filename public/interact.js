@@ -720,29 +720,174 @@
       else location.href = '/d1'
     })
   }
-  // ---------- 확정 뒤 화면: 만나는 시간 ----------
+  // ---------- 확정 뒤 화면: 고른 날짜·만나는 시간·참석 인원 ----------
   var MEET = null
   try { MEET = localStorage.getItem('ieogallae:time') } catch (e) {}
   if (MEET && !/^\d{1,2}:\d{2}$/.test(MEET)) MEET = null
-  if (MEET && MEET !== '18:00' && ['d1', 'd2'].indexOf(id) >= 0) retext(/(\d+월 \d+일 \([일월화수목금토]\)) 18:00/, '$1 ' + MEET)
+  // C2·C3에서 고른 날짜 (B5 응답 없이 예시 날짜로 골랐으면 그 날짜)
+  var fy = 2026, fm = 12, fd = 20
+  if (window.RES && RES.top) { var fin = RES.final(); fy = fin.y; fm = fin.m; fd = fin.d }
+  else {
+    var fs = null
+    try { fs = localStorage.getItem('ieogallae:final-sample') } catch (e) {}
+    if (fs) { fm = +fs.split('-')[0]; fd = +fs.split('-')[1] }
+  }
+  var FINAL_LABEL = fm + '월 ' + fd + '일 (' + '일월화수목금토'[new Date(fy, fm - 1, fd).getDay()] + ')'
+  if (['d1', 'd2', 'og-2'].indexOf(id) >= 0) {
+    if (!(window.RES && RES.top) && FINAL_LABEL !== '12월 20일 (일)') retext(/12월 20일 \(일\)/, FINAL_LABEL)
+    if (MEET && MEET !== '18:00') retext(/(\d+월 \d+일 \([일월화수목금토]\)) 18:00/, '$1 ' + MEET)
+  }
+  var N_ALL = 6
+  try { N_ALL = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+  var N_GO = Math.max(Math.ceil(N_ALL * 0.7), N_ALL - 1)
+
+  // D1·D2 물범 그림: Stitch 그림 위쪽에 남은 흰 줄을 지운 그림으로
+  if (id === 'd1' || id === 'd2') {
+    var sealImg = id === 'd1' ? $$('img[alt="물범 친구"]')[0] : $$('div.bg-yellow img')[0]
+    if (sealImg) sealImg.src = '/chars/seal.png'
+  }
+
+  // OG-2: 확정 시간과 참석 인원도 카드에
+  if (id === 'og-2') {
+    var ogH1 = $$('h1')[0]
+    if (ogH1) { ogH1.textContent = FINAL_LABEL + ' ' + (MEET || '18:00'); ogH1.style.fontSize = '64px' }
+    var ogP = $$('p').filter(function (p) { return / 확정$/.test(text(p)) })[0]
+    if (ogP) {
+      var att = ogP.cloneNode(false)
+      att.textContent = '참석 ' + N_GO + ' / ' + N_ALL
+      att.style.fontSize = '26px'; att.style.fontWeight = '500'
+      ogP.parentNode.appendChild(att)
+    }
+  }
+
+  // ---------- D2 공유하기: OG-2 확정 카드 + 메시지 ----------
+  if (id === 'd2') {
+    var dlg = $$('section[role="dialog"]')[0]
+    var h2d = dlg && dlg.querySelector('h2')
+    if (h2d) h2d.textContent = '친구들한테 공유해줘'
+    var msgBox = dlg && dlg.querySelector('textarea')
+    if (msgBox) msgBox.value = '캘린더에 바로 저장해줘!'
+    var CONFIRM_URL = location.origin + '/d1'
+    // 시트 바깥(어두운 곳)을 누르면 D1로 돌아간다
+    var backdrop = dlg && dlg.parentElement
+    if (backdrop) backdrop.addEventListener('click', function (e) { if (!dlg.contains(e.target)) location.href = '/d1' })
+
+    // 카드: OG-2(1200×630)와 같은 짜임을 캔버스에 그려 미리보기와 공유 파일에 같이 쓴다
+    var cardBox = document.createElement('div')
+    cardBox.className = 'w-full bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B]'
+    cardBox.style.aspectRatio = '1200 / 630'
+    var cardImg = document.createElement('img')
+    cardImg.alt = '확정 카드'
+    cardImg.style.cssText = 'display:block;width:100%;height:100%'
+    cardBox.appendChild(cardImg)
+    if (h2d) h2d.parentNode.insertBefore(cardBox, h2d.nextSibling)
+
+    var cardFile = null
+    var loadImg = function (src) {
+      return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im) }; im.onerror = function () { ok(null) }; im.src = src })
+    }
+    var logoP = fetch('/og-2').then(function (r) { return r.text() }).then(function (h) {
+      var svg = new DOMParser().parseFromString(h, 'text/html').querySelector('svg[aria-label="이어갈래?"]')
+      if (!svg) return null
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+      return loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML))
+    }).catch(function () { return null })
+    var FONT = '"Noto Sans KR", sans-serif'
+    var fontsP = document.fonts ? Promise.all(['700 64px', '500 26px', '700 32px', '500 22px'].map(function (f) {
+      return document.fonts.load(f + ' "Noto Sans KR"', '가1')
+    })).catch(function () {}) : Promise.resolve()
+    Promise.all([loadImg('/chars/duck.png'), loadImg('/chars/sheep.png'), logoP, fontsP]).then(function (got) {
+      var W = 1200, H = 630, P = 48
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H
+      var g = cv.getContext('2d')
+      g.fillStyle = '#F4EEFF'; g.fillRect(0, 0, W, H)
+      g.strokeStyle = '#3B2A6B'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, W - 3, H - 3)
+      if (got[2]) g.drawImage(got[2], W - P - 160, P, 160, 40)
+      g.fillStyle = '#3B2A6B'; g.textBaseline = 'middle'
+      // 가운데 글자
+      var date = FINAL_LABEL, time = MEET || '18:00'
+      var title = IG.get('title') + ' 확정'
+      var people = '참석 ' + N_GO + ' / ' + N_ALL
+      var fit = function (s, weight, size, max) {
+        do { g.font = weight + ' ' + size + 'px ' + FONT; size -= 2 } while (g.measureText(s).width > max && size > 20)
+      }
+      var colW = 560, cx = W / 2, cy = 300
+      // 일정 확정 배지
+      g.font = '700 22px ' + FONT
+      var bw = g.measureText('일정 확정').width + 48, bh = 44, by = cy - 190
+      g.fillStyle = '#FFE27A'; g.beginPath()
+      if (g.roundRect) g.roundRect(cx - bw / 2, by, bw, bh, bh / 2); else g.rect(cx - bw / 2, by, bw, bh)
+      g.fill(); g.lineWidth = 2; g.strokeStyle = '#3B2A6B'; g.stroke()
+      g.fillStyle = '#3B2A6B'; g.textAlign = 'center'; g.fillText('일정 확정', cx, by + bh / 2 + 1)
+      fit(date, '700', 64, colW); g.fillText(date, cx, cy - 92)
+      fit(time, '700', 64, colW); g.fillText(time, cx, cy - 18)
+      fit(title, '700', 34, colW); g.fillText(title, cx, cy + 58)
+      fit(people, '500', 26, colW); g.fillText(people, cx, cy + 108)
+      // 양옆 캐릭터 (h-44 = 176px)
+      var drawChar = function (im, right) {
+        if (!im) return
+        var h = 176, w = im.width * h / im.height
+        g.drawImage(im, right ? W - P - 8 - w : P + 8, cy - h / 2 - 10, w, h)
+      }
+      drawChar(got[0], false); drawChar(got[1], true)
+      // 아래 줄
+      g.fillStyle = '#3B2A6B'; g.fillRect(P, H - P - 44, W - 2 * P, 2)
+      g.font = '500 22px ' + FONT; g.textAlign = 'left'
+      g.fillText('캘린더에 바로 넣어줘!', P, H - P - 14)
+      g.textAlign = 'right'; g.fillText('ieogallae.kr', W - P, H - P - 14)
+      cardImg.src = cv.toDataURL('image/png')
+      cv.toBlob(function (b) {
+        if (b && window.File) try { cardFile = new File([b], 'ieogallae-확정.png', { type: 'image/png' }) } catch (e) {}
+      }, 'image/png')
+    })
+
+    // 공유하기: 카드 그림과 메시지를 함께 (카톡·인스타 등 폰 공유 창)
+    var shareBtn = $$('button', dlg).filter(function (b) { return /카톡 공유$/.test(text(b)) })[0]
+    if (shareBtn) {
+      var sLabel = $$('span', shareBtn).filter(function (s) { return text(s) === '카톡 공유' })[0]
+      if (sLabel) sLabel.textContent = '공유하기'
+      var sIcon = shareBtn.querySelector('.material-symbols-outlined')
+      if (sIcon) sIcon.textContent = 'share'
+      on(shareBtn, function () {
+        var msg = (msgBox ? msgBox.value : '').trim()
+        var withLink = (msg ? msg + '\n' : '') + CONFIRM_URL
+        var data = { title: IG.get('title'), text: withLink }
+        if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) data.files = [cardFile]
+        else data.url = CONFIRM_URL, data.text = msg
+        if (navigator.share) navigator.share(data).catch(function (e) {
+          // 그림 공유를 못 받는 앱이면 글만 다시
+          if (e && e.name === 'AbortError') return
+          if (data.files) navigator.share({ title: data.title, text: msg, url: CONFIRM_URL }).catch(function () {})
+        })
+        else copy(withLink, shareBtn)
+      })
+    }
+    // 링크 복사: "복사됐습니다!" 알림
+    var copyBtn = byText('링크 복사')
+    var toast = function (msg) {
+      var t = document.getElementById('ig-toast')
+      if (!t) {
+        t = document.createElement('div'); t.id = 'ig-toast'; t.setAttribute('role', 'status')
+        t.className = 'font-body text-body-bold bg-surface text-on-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-lg py-gutter-md'
+        t.style.cssText = 'position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:80;white-space:nowrap;transition:opacity .2s'
+        document.body.appendChild(t)
+      }
+      t.textContent = msg; t.style.opacity = '1'
+      clearTimeout(t.__t); t.__t = setTimeout(function () { t.style.opacity = '0' }, 1500)
+    }
+    on(copyBtn, function () {
+      var ok = function () { toast('복사됐습니다!') }
+      var bad = function () { if (legacyCopy(CONFIRM_URL)) ok(); else window.prompt('이 링크를 길게 눌러 복사해줘', CONFIRM_URL) }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(CONFIRM_URL).then(ok, bad)
+      else bad()
+    })
+  }
 
   // ---------- D1 캘린더 추가 ----------
   if (id === 'd1') {
     var TITLE = IG.get('title')
     var tm = (MEET || '18:00').split(':'), t0 = +tm[0], t1 = t0 + 3
     var hms = function (h, m) { return 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00' }
-    // C2·C3에서 고른 날짜
-    var fy = 2026, fm = 12, fd = 20
-    if (window.RES && RES.top) { var f = RES.final(); fy = f.y; fm = f.m; fd = f.d }
-    else {
-      var fs = null
-      try { fs = localStorage.getItem('ieogallae:final-sample') } catch (e) {}
-      if (fs) {
-        fm = +fs.split('-')[0]; fd = +fs.split('-')[1]
-        var lbl = fm + '월 ' + fd + '일 (' + '일월화수목금토'[new Date(fy, fm - 1, fd).getDay()] + ')'
-        if (lbl !== '12월 20일 (일)') retext(/12월 20일 \(일\)/, lbl)
-      }
-    }
     var ymd = fy + String(fm).padStart(2, '0') + String(fd).padStart(2, '0')
     var S = ymd + hms(t0, +tm[1]), E = ymd + (t1 > 23 ? hms(23, 59) : hms(t1, +tm[1]))
     // .ics는 시간대 정의 없이도 어느 폰에서나 맞게 UTC로 적는다
