@@ -391,7 +391,7 @@
     fieldBox.replaceWith(nameInput)
 
     // 내 캐릭터 고르기 (뒤 화면에서 내 자리·이름표에 들어간다, me.js)
-    var CHARS = [['bbiru', '삐루'], ['cat', '고양이'], ['rabbit', '토끼'], ['duck', '오리'], ['penguin', '펭귄'], ['seal', '물범'], ['sheep', '양']]
+    var CHARS = [['bbiru', '삐루'], ['cat', '냥냥'], ['rabbit', '토비'], ['duck', '삐삐'], ['penguin', '펭귄'], ['seal', '둥둥'], ['sheep', '몽실']]
     var myChar = 'bbiru'
     try { myChar = localStorage.getItem('ieogallae:char') || 'bbiru' } catch (e) {}
     var charBox = document.createElement('div')
