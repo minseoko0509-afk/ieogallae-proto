@@ -102,6 +102,18 @@
     'christmaseve', 'christmas', 'newyear\'sday', 'newyear', 'holiday']
   // 일반 낱말과 겹치는 절기(소설, 대한, 하지 …)는 칸에 그 낱말만 있을 때만 뺀다
   var TERMS = ['우수', '청명', '입하', '소만', '망종', '하지', '소서', '대서', '백로', '상강', '소설', '대설', '소한', '대한']
+  // 긴 것부터 지운다: 한 글자 더 → 한 글자 다름 → 한 글자 빠짐
+  var HOLI_FUZZY = [], fzIns = [], fzSub = [], fzDel = []
+  HOLI.forEach(function (h) {
+    if (h.length < 5 || !/^[가-힣]+$/.test(h)) return
+    var cs = h.split('').map(esc), ANY = '[^\\s]'
+    for (var i = 0; i < cs.length; i++) {
+      if (i > 0) fzIns.push(holiRe(cs.slice(0, i).concat([ANY], cs.slice(i))))
+      fzSub.push(holiRe(cs.slice(0, i).concat([ANY], cs.slice(i + 1))))
+      fzDel.push(holiRe(cs.slice(0, i).concat(cs.slice(i + 1))))
+    }
+  })
+  HOLI_FUZZY = fzIns.concat(fzSub, fzDel)
   var ocr = get(sessionStorage, 'ieogallae:ocr')
   var ocrId = ocr ? ocr.id : null
   var state = get(localStorage, 'ieogallae:b5')
@@ -123,17 +135,21 @@
   }
   // 읽힌 글자에 정확한 시간(18:00, 오후 6시 30분 등)이 있으면 부분 가능, 없으면 불가
   //   되는 시간은 적힌 시간(여러 개면 가장 이른 것)부터 5시간 (30분 단위, 24시까지)
+  function esc(c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
+  // OCR이 글자 사이를 띄워 읽어도 걸리게 (글자 사이 공백 허용)
+  function holiRe(chars) { return new RegExp(chars.join('\\s*'), 'ig') }
+  // 5글자 이상 이름은 OCR이 한 글자 빼먹거나(크리스마), 잘못 읽거나(크리스바스), 더 읽어도(크리스마습스) 잡는다
   function dropHolidays(t) {
     var s = String(t || '')
-    HOLI.forEach(function (h) {
-      // OCR이 글자 사이를 띄워 읽어도 걸리게
-      var re = new RegExp(h.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }).join('\\s*'), 'ig')
-      s = s.replace(re, ' ')
-    })
+    HOLI.forEach(function (h) { s = s.replace(holiRe(h.split('').map(esc)), ' ') })
+    HOLI_FUZZY.forEach(function (re) { s = s.replace(re, ' ') })
+    var cut = s !== String(t || '')
     s = s.replace(/\s+/g, ' ').replace(/^[\s·,./()\-]+|[\s·,./()\-]+$/g, '')
     if (TERMS.indexOf(s.replace(/\s+/g, '')) >= 0) return ''
     // 공휴일만 있던 칸이면 남는 건 기호뿐이다
     if (s.replace(/[^0-9A-Za-z가-힣]/g, '').length < 2) return ''
+    // 공휴일 이름을 지우고 남은 게 부스러기(aA, 스 …)뿐이면 일정 아님
+    if (cut && !/[가-힣]{2}|[A-Za-z]{3}|\d{1,2}\s*(:\d{2}|시)/.test(s.replace(/\s+/g, ''))) return ''
     return s
   }
   function fromText(t) {

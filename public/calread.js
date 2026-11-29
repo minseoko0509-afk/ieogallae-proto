@@ -51,8 +51,52 @@ window.CalRead = (function () {
       var g = c.getContext('2d')
       g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
       g.drawImage(bm, 0, 0, c.width, c.height)
+      flattenChips(g, c.width, c.height)
       return c
     })
+  }
+  // 색칠된 일정 칸(파란 바탕 + 흰 글자 등)은 글자 읽기가 통째로 놓친다.
+  // 줄마다 "색이 진하게 꽉 찬 구간"을 찾아 그 안만 흰 바탕 + 검은 글자로 뒤집는다.
+  // 빨간 공휴일 글자처럼 색 글자만 있는 곳은 색 비율이 낮아서 건드리지 않는다.
+  function flattenChips(g, W, H) {
+    var img = g.getImageData(0, 0, W, H), px = img.data
+    // 다크 모드 캡처면 먼저 통째로 뒤집어 밝은 바탕으로
+    var tot = 0, cnt = 0
+    for (var q = 0; q < px.length; q += 4 * 16) { tot += 0.299 * px[q] + 0.587 * px[q + 1] + 0.114 * px[q + 2]; cnt++ }
+    if (tot / cnt < 110) for (q = 0; q < px.length; q += 4) { px[q] = 255 - px[q]; px[q + 1] = 255 - px[q + 1]; px[q + 2] = 255 - px[q + 2] }
+    var gap = Math.max(4, Math.round(W * 0.04)), minLen = Math.round(W * 0.06)
+    var col = new Uint8Array(W), lum = new Float32Array(W)
+    for (var y = 0; y < H; y++) {
+      var row = y * W * 4
+      for (var x = 0; x < W; x++) {
+        var i = row + x * 4, r = px[i], gg = px[i + 1], b = px[i + 2]
+        var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b)
+        lum[x] = 0.299 * r + 0.587 * gg + 0.114 * b
+        col[x] = mx > 0 && (mx - mn) / mx > 0.3 && lum[x] < 200 ? 1 : 0
+      }
+      var x0 = 0
+      while (x0 < W) {
+        if (!col[x0]) { x0++; continue }
+        // 색 칸 하나: 색 사이 빈틈이 gap 이하면 같은 칸
+        var x1 = x0, last = x0, n = 0, sum = 0
+        while (x1 < W && x1 - last <= gap) { if (col[x1]) { last = x1; n++; sum += lum[x1] } x1++ }
+        var len = last - x0 + 1
+        if (len >= minLen && n / len > 0.55) {
+          var bg = sum / n
+          for (var k = x0; k <= last; k++) {
+            var v = col[k] ? 255 : Math.max(0, Math.min(255, 255 - (lum[k] - bg) / (255 - bg) * 255))
+            var j = row + k * 4
+            px[j] = px[j + 1] = px[j + 2] = v
+          }
+        }
+        x0 = last + 1
+      }
+    }
+    // 연한 바탕(연파랑 일정 칸, 회색 줄)은 하얗게 지운다
+    for (q = 0; q < px.length; q += 4) {
+      if (0.299 * px[q] + 0.587 * px[q + 1] + 0.114 * px[q + 2] > 215) px[q] = px[q + 1] = px[q + 2] = 255
+    }
+    g.putImageData(img, 0, 0)
   }
   // progress(0~1)
   function read(files, progress) {
