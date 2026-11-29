@@ -550,9 +550,10 @@
     var CHARS = [['bbiru', '삐루'], ['cat', '냥냥'], ['rabbit', '토비'], ['duck', '삐삐'], ['penguin', '펭구'], ['seal', '둥둥'], ['sheep', '몽실']]
     // 이미 누가 고른 캐릭터는 못 고른다 (지금은 주최자 삐루만)
     var TAKEN = { bbiru: IG.get('host') }
-    var myChar = 'penguin'
-    try { myChar = localStorage.getItem('ieogallae:char') || 'penguin' } catch (e) {}
-    if (TAKEN[myChar]) myChar = 'penguin'
+    // 기본은 냥냥. 이번 방문에서 직접 고른 적이 있으면 그 캐릭터
+    var myChar = 'cat'
+    try { if (sessionStorage.getItem('ieogallae:char-picked')) myChar = localStorage.getItem('ieogallae:char') || 'cat' } catch (e) {}
+    if (TAKEN[myChar]) myChar = 'cat'
     var charBox = document.createElement('div')
     charBox.className = 'flex flex-col gap-gutter-xs'
     charBox.innerHTML = '<span class="font-body text-body-bold text-on-surface">내 캐릭터</span>' +
@@ -578,7 +579,7 @@
         charGrid.appendChild(b)
         return
       }
-      on(b, function () { myChar = c[0]; paint(); try { localStorage.setItem('ieogallae:char', myChar) } catch (e) {} })
+      on(b, function () { myChar = c[0]; paint(); try { localStorage.setItem('ieogallae:char', myChar); sessionStorage.setItem('ieogallae:char-picked', '1') } catch (e) {} })
       charGrid.appendChild(b)
     })
     function paint() {
@@ -761,7 +762,7 @@
   if (id === 'c2' || id === 'c2-s') {
     var nAll = 6
     try { nAll = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-    var nMiss = nAll - Math.max(Math.ceil(nAll * 0.7), nAll - 1)
+    var nMiss = nAll - Math.ceil(nAll * 0.7) - 1
     retext(/미응답: [^·|]*?$/, '미응답자: ' + nMiss + '명')
   }
 
@@ -804,7 +805,7 @@
     var modal = $$('section[aria-label="미응답자 경고 모달 변형"]')[0]
     var nPeople = 6
     try { nPeople = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-    var answered = Math.max(Math.ceil(nPeople * 0.7), nPeople - 1)
+    var answered = Math.ceil(nPeople * 0.7) - 1
     var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
     var missing = NAMES.slice(answered, nPeople)
     if (modal) {
@@ -848,7 +849,7 @@
   }
   var N_ALL = 6
   try { N_ALL = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-  var N_GO = Math.max(Math.ceil(N_ALL * 0.7), N_ALL - 1)
+  var N_GO = Math.ceil(N_ALL * 0.7) - 1
 
   // D1·D2 물범 그림: Stitch 그림 위쪽에 남은 흰 줄을 지운 그림으로
   if (id === 'd1' || id === 'd2') {

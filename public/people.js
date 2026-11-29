@@ -1,14 +1,12 @@
 // A1에서 정한 인원 수(N)를 뒤 화면에 반영한다.
-// N이 기본값 6이면 아무것도 바꾸지 않는다 (Stitch 화면 그대로).
 // 화면마다 상황(몇 명이 답했는지)은 Stitch 예시와 같은 흐름으로 맞춘다.
 //   70% 기준 need = ceil(N × 0.7)
-//   B1(초대 직후): 2명 응답          B6·C1·C3-D(70% 직전): need-1명 응답
-//   C2·C2-S·C3·D1(70% 넘음): N-1명 응답 (need보다 적으면 need명)
+//   B1부터 끝까지 응답한 사람은 need-1명으로 같다 (5명이면 3명, 6명이면 4명)
+//   N이 6이면 의자·칩 배치는 Stitch 그대로 두고 숫자만 맞춘다
 (function () {
   var id = document.body.getAttribute('data-screen')
   var N = 6
   try { N = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-  if (N === 6) return
   var need = Math.ceil(N * 0.7)
   var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) }
@@ -37,13 +35,13 @@
       })
     })
   }
-  var high = Math.max(need, N - 1) // 70% 넘은 뒤 응답 수
-  var low = need - 1               // 70% 직전 응답 수
+  var low = need - 1 // 응답한 사람 수
+  var high = low
 
   if (id === 'a4') eachText(function (s) { return s.replace(/(\d+)\/6 응답/, '$1/' + N + ' 응답') })
 
   if (id === 'b1') {
-    var r = Math.min(2, low)
+    var r = low
     eachText(function (s) {
       return s.replace(/6명 중 2명 응답/, N + '명 중 ' + r + '명 응답')
         .replace(/70%까지 3명/, '70%까지 ' + (need - r) + '명')
@@ -54,11 +52,11 @@
       var empty = $$('div.border-dashed.rounded-full', row)[0].cloneNode(true)
       row.innerHTML = ''
       row.style.flexWrap = 'wrap'
-      for (var i = 0; i < N; i++) row.appendChild(i < r ? filled[i].cloneNode(true) : empty.cloneNode(true))
+      for (var i = 0; i < N; i++) row.appendChild(i < r ? filled[i % filled.length].cloneNode(true) : empty.cloneNode(true))
     }
   }
 
-  if (id === 'b1-l') clampCounts(N - 1)
+  if (id === 'b1-l') clampCounts(low)
 
   if (id === 'b6') {
     var r6 = low
@@ -67,7 +65,7 @@
         .replace(/(\d+)명만 더 오면/, (need - r6) + '명만 더 오면')
     })
     var box = $$('div[aria-label^="원형 책상과"]')[0]
-    if (box) {
+    if (box && N !== 6) {
       box.setAttribute('aria-label', '원형 책상과 ' + N + '개 의자에 둘러앉은 친구들')
       var seats = $$(':scope > div', box)
       var sat = seats.filter(function (s) { return s.getAttribute('aria-label') !== '빈 자리' })
@@ -93,7 +91,7 @@
   if (id === 'c1') {
     eachText(function (s) { return s.replace(/응답 4 \/ 6/, '응답 ' + low + ' / ' + N) })
     var chips = $$('[aria-label="응답한 친구"]')[0]
-    if (chips) {
+    if (chips && N !== 6) {
       var tpl = $$(':scope > span', chips)
       chips.innerHTML = ''
       for (var c = 0; c < low; c++) {

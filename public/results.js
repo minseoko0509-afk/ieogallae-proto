@@ -20,12 +20,12 @@ window.RES = (function () {
   // 응답한 사람들 (people.js와 같은 규칙: 70% 넘은 뒤 N-1명, 최소 70%)
   var N = 6
   try { N = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-  var high = Math.max(Math.ceil(N * 0.7), N - 1)
+  var high = Math.ceil(N * 0.7) - 1 // 응답한 사람 수 (5명이면 3명, 6명이면 4명)
   var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
   var host = window.IG ? IG.get('host') : '민서'
-  var myName = '지안', myChar = 'penguin'
-  try { myName = sessionStorage.getItem('ieogallae:name') || '지안'; myChar = localStorage.getItem('ieogallae:char') || 'penguin' } catch (e) {}
-  var others = ['cat', 'rabbit', 'duck', 'seal', 'sheep', 'penguin'].filter(function (c) { return c !== myChar })
+  var myName = '지안', myChar = 'cat'
+  try { myName = sessionStorage.getItem('ieogallae:name') || '지안'; myChar = localStorage.getItem('ieogallae:char') || 'cat' } catch (e) {}
+  var others = ['penguin', 'rabbit', 'duck', 'seal', 'sheep', 'cat'].filter(function (c) { return c !== myChar })
   var people = []
   for (var i = 0; i < high; i++) {
     if (i === 0) people.push({ name: host, ch: 'bbiru' })
