@@ -274,6 +274,56 @@
     wire()
   }
 
+  // ---------- B2 이름 입력 + 같은 이름 확인 ----------
+  // Stitch B2는 "이름 화면 + 중복 모달"이 한 장에 같이 그려져 있다.
+  // 처음엔 모달을 숨기고 이름 화면만 보여주다가, 이미 응답한 이름을 쓰면 모달을 띄운다.
+  if (id === 'b2') {
+    var ANSWERED = ['민서', '서윤'] // B1에서 이미 응답한 친구
+    var overlay = $$('div.absolute.inset-0')[0]
+    var title = document.getElementById('b2m-title')
+    var under = $$('[aria-hidden="true"]').filter(function (el) { return el.parentElement === overlay.parentElement })
+    under.forEach(function (el) { el.removeAttribute('aria-hidden') })
+    overlay.style.display = 'none'
+    // 모달 위에 한 번 더 그려진 B2 라벨은 아래 화면 라벨과 겹쳐 보여서 숨긴다
+    if (overlay.firstElementChild) overlay.firstElementChild.style.visibility = 'hidden'
+
+    // 이름 칸: 같은 모양의 진짜 입력칸으로
+    var fieldBox = $$('div.min-h-\\[44px\\].rounded.border-\\[1\\.5px\\]').filter(function (d) { return !overlay.contains(d) })[0]
+    var nameInput = document.createElement('input')
+    nameInput.type = 'text'
+    nameInput.placeholder = '예: 지안'
+    nameInput.maxLength = 10
+    nameInput.setAttribute('aria-label', '이름')
+    nameInput.className = 'w-full min-h-[44px] px-gutter-md py-2 rounded bg-surface border-[1.5px] border-border font-body text-body-md text-on-surface placeholder:text-muted focus:border-primary focus:ring-0'
+    fieldBox.replaceWith(nameInput)
+
+    // 다음 버튼, 뒤로 화살표: 그림으로만 있던 걸 누를 수 있게
+    var nextBox = $$('div.bg-primary').filter(function (d) { return !overlay.contains(d) && text(d) === '다음' })[0]
+    var back = $$('.material-symbols-outlined').filter(function (s) { return text(s) === 'arrow_back' })[0]
+    on(back && back.parentElement, function () { history.back() })
+
+    function submit() {
+      var name = nameInput.value.trim()
+      if (!name) { nameInput.focus(); return }
+      try { sessionStorage.setItem('ieogallae:name', name) } catch (e) {}
+      if (ANSWERED.indexOf(name) >= 0) {
+        title.textContent = "'" + name + "' 이름으로 응답이 이미 있어"
+        overlay.style.display = ''
+      } else location.href = '/b3'
+    }
+    on(nextBox, submit)
+    nextBox.setAttribute('role', 'button')
+    nextBox.tabIndex = 0
+    nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit() })
+
+    on(byText('다른 이름 쓸래'), function () {
+      overlay.style.display = 'none'
+      nameInput.value = ''
+      nameInput.focus()
+    })
+    on(byText('나 맞아, 수정할래'), function () { location.href = '/b3' })
+  }
+
   // ---------- B5-M 날짜 탭: 가능 <-> 불가 ----------
   if (id === 'b5-m') {
     var days = $$('button[aria-label^="12월 "]')
