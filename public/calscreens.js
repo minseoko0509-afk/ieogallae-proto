@@ -101,7 +101,7 @@
     state = { key: key, ocrId: ocrId, days: {} }
     var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
     for (var d = 1; d <= DAYS; d++) {
-      if (read) state.days[d] = read[d] ? fromText(read[d]) : { st: 'ok', text: '' }
+      if (read) { var rt = dropHolidays(read[d]); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
       else if (!ocr && key === '2026-12') {
         // 캡처 없이 왔으면 Stitch 예시 그대로
         var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
@@ -112,21 +112,45 @@
     if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
     save()
   }
-  // 읽힌 글자에 정확한 시간(18:00, 오후 6시 등)이 있으면 부분 가능, 없으면 불가
-  //   일정이 낮(18시 전)이면 끝난 뒤부터 24시까지, 저녁이면 12시부터 시작 전까지 되는 걸로
+  // 읽힌 글자에 정확한 시간(18:00, 오후 6시 30분 등)이 있으면 부분 가능, 없으면 불가
+  //   되는 시간은 적힌 시간(여러 개면 가장 이른 것)부터 5시간 (30분 단위, 24시까지)
+  // 캘린더 앱이 원래 보여주는 공휴일·기념일·절기 이름은 내 일정이 아니니 빼고 읽는다
+  var HOLI = ['크리스마스이브', '크리스마스', '성탄절', '기독탄신일', '신정', '새해첫날', '새해', '설날연휴', '설연휴', '설날', '섣달그믐',
+    '삼일절', '3·1절', '3.1절', '어린이날', '어버이날', '스승의날', '부처님오신날', '석가탄신일', '현충일', '제헌절', '광복절',
+    '추석연휴', '추석', '한가위', '개천절', '한글날', '국군의날', '대체공휴일', '대체휴일', '임시공휴일', '선거일', '공휴일', '연휴',
+    '정월대보름', '단오', '칠석', '식목일', '발렌타인데이', '화이트데이', '빼빼로데이', '할로윈', '핼러윈',
+    '입춘', '경칩', '춘분', '곡우', '입추', '처서', '추분', '한로', '입동', '동지',
+    'christmaseve', 'christmas', 'newyear\'sday', 'newyear', 'holiday']
+  // 일반 낱말과 겹치는 절기(소설, 대한, 하지 …)는 칸에 그 낱말만 있을 때만 뺀다
+  var TERMS = ['우수', '청명', '입하', '소만', '망종', '하지', '소서', '대서', '백로', '상강', '소설', '대설', '소한', '대한']
+  function dropHolidays(t) {
+    var s = String(t || '')
+    HOLI.forEach(function (h) {
+      // OCR이 글자 사이를 띄워 읽어도 걸리게
+      var re = new RegExp(h.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }).join('\\s*'), 'ig')
+      s = s.replace(re, ' ')
+    })
+    s = s.replace(/\s+/g, ' ').replace(/^[\s·,./()\-]+|[\s·,./()\-]+$/g, '')
+    if (TERMS.indexOf(s.replace(/\s+/g, '')) >= 0) return ''
+    // 공휴일만 있던 칸이면 남는 건 기호뿐이다
+    if (s.replace(/[^0-9A-Za-z가-힣]/g, '').length < 2) return ''
+    return s
+  }
   function fromText(t) {
-    var hs = [], re = /(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})(?::(\d{2})|시)/g, m
+    var hs = [], re = /(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})(?::(\d{2})|시(?:\s*(\d{1,2})분|\s*(반))?)/g, m
     while ((m = re.exec(t))) {
-      var h = +m[2]
+      var h = +m[2], min = m[3] ? +m[3] : m[4] ? +m[4] : m[5] ? 30 : 0
       if (/오후|PM|pm/.test(m[1] || '') && h < 12) h += 12
-      if (h <= 24) hs.push(h + (m[3] ? +m[3] / 60 : 0))
+      if (h <= 24 && min < 60) hs.push(h + min / 60)
     }
     if (!hs.length) return { st: 'no', text: t }
-    var a = Math.min.apply(null, hs), b = hs.length > 1 ? Math.max.apply(null, hs) : a + 1
-    if (a < 18) return { st: 'part', text: t, from: Math.min(23, Math.ceil(b)), to: 24 }
-    return { st: 'part', text: t, from: 12, to: Math.max(13, Math.floor(a)) }
+    var a = Math.floor(Math.min.apply(null, hs) * 2) / 2 // 30분 단위
+    a = Math.min(a, 23.5)
+    return { st: 'part', text: t, from: a, to: Math.min(24, a + 5) }
   }
   function save() { set(localStorage, 'ieogallae:b5', state) }
+  // 14.5 → '14시 30분'
+  function hm(h) { return Math.floor(h) + '시' + (h % 1 ? ' 30분' : '') }
 
   // 달 제목
   var title = $$('span').filter(function (s) { return /^\d{4}년 \d{1,2}월$/.test(text(s)) })[0]
@@ -143,7 +167,7 @@
     b.type = 'button'
     b.className = t.cls
     b.innerHTML = t.html.replace('>' + t.num + '<', '>' + d + '<')
-    b.setAttribute('aria-label', M + '월 ' + d + '일 ' + ST[s.st] + (s.st === 'part' ? ' ' + s.from + '시~' + s.to + '시' : ''))
+    b.setAttribute('aria-label', M + '월 ' + d + '일 ' + ST[s.st] + (s.st === 'part' ? ' ' + hm(s.from) + '~' + hm(s.to) : ''))
     b.style.cursor = 'pointer'
     if (!btns[d]) { btns[d] = b; b.addEventListener('click', function () { openSheet(d) }) }
     return b
@@ -216,10 +240,10 @@
     function hours(a, b) {
       var s = sel.cloneNode(false)
       s.className = sel.className.replace('w-full', 'flex-1 min-w-0')
-      for (var h = a; h <= b; h++) { var o = document.createElement('option'); o.value = h; o.textContent = h + '시'; s.appendChild(o) }
+      for (var h = a; h <= b; h += 0.5) { var o = document.createElement('option'); o.value = h; o.textContent = hm(h); s.appendChild(o) }
       return s
     }
-    S.from = hours(0, 23); S.to = hours(1, 24)
+    S.from = hours(0, 23.5); S.to = hours(0.5, 24)
     S.from.setAttribute('aria-label', '되는 시간 시작'); S.to.setAttribute('aria-label', '되는 시간 끝')
     function word(t) { var w = document.createElement('span'); w.className = 'font-body text-body-md text-on-surface shrink-0'; w.textContent = t; return w }
     row.appendChild(S.from); row.appendChild(word('부터')); row.appendChild(S.to); row.appendChild(word('까지'))

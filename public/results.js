@@ -34,7 +34,8 @@ window.RES = (function () {
   }
   // 날짜·사람마다 고정된 값 (0~1)
   function rnd(d, k) { var x = Math.sin(d * 97.13 + k * 13.7 + M * 3.1) * 43758.5453; return x - Math.floor(x) }
-  function hours(f, t) { return t >= 24 ? f + '시 이후' : f + '시~' + t + '시' }
+  function hm(h) { return Math.floor(h) + '시' + (h % 1 ? ' 30분' : '') }
+  function hours(f, t) { return t >= 24 ? hm(f) + ' 이후' : hm(f) + '~' + hm(t) }
   function dayResult(d) {
     var r = { d: d, ok: [], part: [], no: [] }
     people.forEach(function (p, k) {

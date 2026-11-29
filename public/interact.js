@@ -160,6 +160,69 @@
     }
   }
 
+  // ---------- 캐릭터 움직임 (B4 쪼기, B6 말풍선, D1 통통) ----------
+  // 픽셀 느낌이 나게 부드럽게 넘기지 않고 칸칸이(steps) 움직인다. 움직임 줄이기 설정이면 멈춘다.
+  var noMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!noMotion && ['b4', 'b6', 'd1'].indexOf(id) >= 0) {
+    var css = document.createElement('style')
+    css.textContent = [
+      // B4: 부리로 콕콕 (몸 아래를 축으로 앞으로 숙였다 올라오기 두 번, 그다음 쉬기)
+      '@keyframes ig-peck{0%,46%,100%{transform:translateY(0) scaleY(1)}',
+      '50%{transform:translateY(4px) scaleY(.96)}54%{transform:translateY(10px) scaleY(.9)}58%{transform:translateY(3px) scaleY(.97)}',
+      '64%{transform:translateY(10px) scaleY(.9)}68%{transform:translateY(0) scaleY(1)}}',
+      '.ig-peck{transform-origin:50% 100%;animation:ig-peck 1.6s steps(1,end) infinite}',
+      // D1: 통통 (뛰기 전 살짝 눌렸다가 위로, 내려와서 한 번 더 눌림)
+      '@keyframes ig-hop{0%,100%{transform:translateY(0) scale(1,1)}',
+      '10%{transform:translateY(0) scale(1.06,.92)}20%{transform:translateY(-8px) scale(.96,1.04)}',
+      '30%{transform:translateY(-14px) scale(1,1)}40%{transform:translateY(-8px) scale(.98,1.02)}',
+      '50%{transform:translateY(0) scale(1.06,.92)}60%{transform:translateY(0) scale(1,1)}}',
+      '.ig-hop{transform-origin:50% 100%;animation:ig-hop 1.1s steps(1,end) infinite}',
+      // B6: 말풍선이 뿅 하고 나타나기
+      '@keyframes ig-pop{0%{transform:translateX(-50%) scale(.6)}50%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}}',
+      '.ig-bubble{position:absolute;left:50%;bottom:100%;margin-bottom:2px;z-index:40;white-space:nowrap;pointer-events:none;',
+      'transform:translateX(-50%);transform-origin:50% 100%;animation:ig-pop .18s steps(3,end)}',
+      '.ig-bubble i{position:absolute;left:50%;top:100%;width:6px;height:6px;margin-left:-3px;background:#3B2A6B}',
+      '.ig-bubble i:after{content:"";position:absolute;left:0;top:-3px;width:3px;height:3px;background:#fff}',
+    ].join('')
+    document.head.appendChild(css)
+  }
+  if (!noMotion && id === 'b4') {
+    var pecker = $$('img[alt="달력을 확인하는 삐루"]')[0]
+    if (pecker) pecker.classList.add('ig-peck')
+  }
+  if (!noMotion && id === 'd1') {
+    $$('div.bg-yellow img').forEach(function (im, k) {
+      im.classList.add('ig-hop')
+      im.style.animationDelay = (k * 0.18) + 's'
+    })
+  }
+  if (!noMotion && id === 'b6') {
+    var LINES = ['언제 와?', '다 모인거야?', '보고싶어', '배고파']
+    var line = 0, lastSeat = null
+    var seats = function () {
+      // 캐릭터가 앉아 있는(보이는) 의자만
+      return $$('img.z-10').filter(function (im) {
+        return im.alt !== '원형 책상' && im.offsetParent && getComputedStyle(im).visibility !== 'hidden'
+      }).map(function (im) { return im.parentElement })
+    }
+    var say = function () {
+      var list = seats()
+      if (list.length) {
+        var pick = list.filter(function (s) { return s !== lastSeat })
+        var seat = (pick.length ? pick : list)[Math.floor(Math.random() * (pick.length || list.length))]
+        lastSeat = seat
+        var bub = document.createElement('span')
+        bub.className = 'ig-bubble font-caption text-caption-sm text-on-surface bg-surface-subtle border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-sm py-gutter-xs'
+        bub.textContent = LINES[line++ % LINES.length]
+        bub.appendChild(document.createElement('i'))
+        seat.appendChild(bub)
+        setTimeout(function () { bub.remove() }, 1900)
+      }
+      setTimeout(say, 2300 + Math.random() * 900)
+    }
+    setTimeout(say, 800)
+  }
+
   // ---------- A1 인원 수 ----------
   if (id === 'a1') {
     var num = $$('span.tabular-nums').filter(function (s) { return /^\d+$/.test(text(s)) })[0]
@@ -735,12 +798,20 @@
   // ---------- B6, C1 다시 공유 ----------
   if (id === 'b6' || id === 'c1') on(byText('다시 공유'), function () { share(this) })
 
+  // ---------- C2 미응답자: 이름 대신 사람 수 ----------
+  if (id === 'c2' || id === 'c2-s') {
+    var nAll = 6
+    try { nAll = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+    var nMiss = nAll - Math.max(Math.ceil(nAll * 0.7), nAll - 1)
+    retext(/미응답: [^·|]*?$/, '미응답자: ' + nMiss + '명')
+  }
+
   // ---------- C3 만나는 시간, 미응답자 경고 ----------
   // 시간: A2 점심 12:00 / 저녁·상관없음 18:00. 고른 날짜에 부분 가능인 사람이 있으면 다 같이 되는 시간으로.
   //   직접 고친 값은 localStorage ieogallae:time 에 남고, 날짜를 바꾸면 다시 계산한다.
   if (id === 'c3') {
     var timeIn = $$('label input[type="text"]').filter(function (x) { return /^\d{1,2}:\d{2}$/.test(x.value) })[0]
-    var hh = function (h) { return String(h).padStart(2, '0') + ':00' }
+    var hh = function (h) { return String(Math.floor(h)).padStart(2, '0') + (h % 1 ? ':30' : ':00') }
     var autoTime = function (r) {
       var base = IG.get('slot') === '점심' ? 12 : 18
       var parts = (r && r.part) || []
@@ -915,9 +986,12 @@
       g.fillText('캘린더에 바로 넣어줘!', P, H - P - 14)
       g.textAlign = 'right'; g.fillText('ieogallae.kr', W - P, H - P - 14)
       cardImg.src = cv.toDataURL('image/png')
-      cv.toBlob(function (b) {
-        if (b && window.File) try { cardFile = new File([b], 'ieogallae-확정.png', { type: 'image/png' }) } catch (e) {}
-      }, 'image/png')
+      // 공유 파일은 누르는 순간 바로 쓸 수 있게 미리 만든다 (파일 이름은 영어로: 한글 이름은 일부 폰에서 공유가 막힌다)
+      try {
+        var bin = atob(cardImg.src.split(',')[1]), u8 = new Uint8Array(bin.length)
+        for (var bi = 0; bi < bin.length; bi++) u8[bi] = bin.charCodeAt(bi)
+        cardFile = new File([u8], 'ieogallae-card.png', { type: 'image/png' })
+      } catch (e) {}
     })
 
     // 공유하기: 카드 그림과 메시지를 함께 (카톡·인스타 등 폰 공유 창)
@@ -929,17 +1003,42 @@
       if (sIcon) sIcon.textContent = 'share'
       on(shareBtn, function () {
         var msg = (msgBox ? msgBox.value : '').trim()
-        var withLink = (msg ? msg + '\n' : '') + CONFIRM_URL
-        var data = { title: IG.get('title'), text: withLink }
-        if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) data.files = [cardFile]
-        else data.url = CONFIRM_URL, data.text = msg
-        if (navigator.share) navigator.share(data).catch(function (e) {
-          // 그림 공유를 못 받는 앱이면 글만 다시
-          if (e && e.name === 'AbortError') return
-          if (data.files) navigator.share({ title: data.title, text: msg, url: CONFIRM_URL }).catch(function () {})
-        })
-        else copy(withLink, shareBtn)
+        var ua = navigator.userAgent || ''
+        // 폰 공유 창으로 카드 그림 + 글을 같이 보낸다. 링크를 넣으면 카톡 등이 링크 공유로 바꿔 버려서 글만 넣는다.
+        var canFiles = false
+        try { canFiles = !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile], text: msg })) } catch (e) {}
+        if (navigator.share && canFiles) {
+          navigator.share({ files: [cardFile], text: msg }).catch(function (e) {
+            if (e && e.name === 'AbortError') return
+            // 글을 같이 못 받는 앱이면 그림만 다시
+            navigator.share({ files: [cardFile] }).catch(function () { cardSheet(msg) })
+          })
+          return
+        }
+        // 카톡 안 브라우저는 그림 공유가 안 되니 폰 기본 브라우저로 이 화면을 다시 연다
+        if (/KAKAOTALK/i.test(ua)) {
+          toast('브라우저에서 다시 열게. 거기서 공유하기를 눌러줘!')
+          setTimeout(function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) }, 600)
+          return
+        }
+        cardSheet(msg)
       })
+    }
+    var cardSheet = function (msg) {
+      if (msg) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(msg).catch(function () { legacyCopy(msg) }); else legacyCopy(msg) }
+      var ov = document.createElement('div')
+      ov.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px'
+      ov.className = 'bg-primary/40'
+      var box = document.createElement('div')
+      box.className = 'w-full bg-surface border-2 border-border shadow-[4px_4px_0_#3B2A6B] p-gutter-lg flex flex-col gap-gutter-md'
+      box.style.maxWidth = '358px'
+      var im = document.createElement('img'); im.src = cardImg.src; im.alt = '확정 카드'
+      im.className = 'w-full border-2 border-border'
+      var p = document.createElement('p'); p.className = 'font-body text-body-bold text-on-surface text-center'
+      p.textContent = '카드를 길게 눌러 저장하거나 공유해줘' + (msg ? '. 메시지는 복사해 뒀어!' : '')
+      box.appendChild(im); box.appendChild(p); ov.appendChild(box)
+      ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove() })
+      document.body.appendChild(ov)
     }
     // 링크 복사: "복사됐습니다!" 알림
     var copyBtn = byText('링크 복사')
@@ -977,19 +1076,38 @@
         '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
     })
     on(byText('폰 캘린더 (.ics)'), function () {
+      var ua = navigator.userAgent || ''
+      var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      var android = /Android/i.test(ua)
+      var kakao = /KAKAOTALK/i.test(ua)
+      var icsUrl = location.origin + '/api/ics?title=' + encodeURIComponent(TITLE) + '&start=' + US + '&end=' + UE
+      if (android) {
+        // 갤럭시 등 안드로이드: 폰 기본 캘린더 앱(삼성 캘린더, 구글 캘린더)의 '일정 추가' 화면을 바로 연다
+        //   캘린더 앱을 못 찾으면 구글 캘린더 웹으로
+        var ms = function (u) { return Date.UTC(+u.slice(0, 4), +u.slice(4, 6) - 1, +u.slice(6, 8), +u.slice(9, 11), +u.slice(11, 13)) }
+        var gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) + '&dates=' + S + '/' + E + '&ctz=Asia/Seoul'
+        location.href = 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
+          'S.title=' + encodeURIComponent(TITLE) + ';l.beginTime=' + ms(US) + ';l.endTime=' + ms(UE) + ';' +
+          'S.browser_fallback_url=' + encodeURIComponent(gcal) + ';end'
+        return
+      }
+      if (iOS) {
+        // 아이폰: 일정 파일 주소를 Safari로 열면 '캘린더에 추가' 창이 뜬다
+        var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|whale/i.test(ua)
+        if (safari) { location.href = icsUrl; return }
+        // 카톡 안 브라우저는 Safari로 넘겨서 연다
+        if (kakao) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(icsUrl); return }
+        // 크롬 등 다른 앱 안: Safari로 넘기고(iOS 17+), 안 되면 캘린더 앱 구독 창으로
+        location.href = 'x-safari-' + icsUrl
+        setTimeout(function () { if (!document.hidden) location.href = icsUrl.replace(/^https?:/, 'webcal:') }, 1200)
+        return
+      }
+      // PC: 파일로 받으면 캘린더 앱으로 열린다
       var now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
       var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ieogallae//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
         'UID:ieogallae-' + ymd + '-' + Date.now() + '@ieogallae', 'DTSTAMP:' + now,
         'DTSTART:' + US, 'DTEND:' + UE,
         'SUMMARY:' + TITLE.replace(/([,;\\])/g, '\\$1'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-      var ua = navigator.userAgent || ''
-      var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-      if (iOS) {
-        // iOS Safari는 text/calendar 주소(api/ics.js)를 열면 바로 '캘린더에 추가' 창을 띄운다
-        location.href = '/api/ics?title=' + encodeURIComponent(TITLE) + '&start=' + US + '&end=' + UE
-        return
-      }
-      // 안드로이드·PC: 파일로 받으면 캘린더 앱으로 열린다
       var a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
       a.download = 'ieogallae.ics'

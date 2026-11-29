@@ -112,7 +112,7 @@
     var missing = NAMES.slice(high, N)
     eachText(function (s) {
       return s.replace(/응답 5 \/ 6/, '응답 ' + high + ' / ' + N)
-        .replace(/미응답: 수빈/, missing.length ? '미응답: ' + missing.join(', ') : '모두 응답했어')
+        .replace(/미응답: 수빈/, '미응답자: ' + missing.length + '명')
     })
     clampCounts(high)
   }
