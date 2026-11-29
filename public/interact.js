@@ -199,6 +199,19 @@
 
   // ---------- A4 링크 복사 ----------
   if (id === 'a4') {
+    // A3-C에서 꾸민 초대장이 있으면 카드 그림 자리에 그대로 넣는다
+    var invite = null
+    try { invite = sessionStorage.getItem('ieogallae:invite') } catch (e) {}
+    var art = $$('article div.h-\\[144px\\]')[0]
+    if (invite && art) {
+      art.className = 'relative w-full bg-yellow border-b-[1.5px] border-border overflow-hidden'
+      art.innerHTML = ''
+      var pic = document.createElement('img')
+      pic.src = invite
+      pic.alt = '내가 꾸민 초대장'
+      pic.className = 'block w-full h-auto'
+      art.appendChild(pic)
+    }
     on(byText('링크 복사'), function () { copy(SHARE_URL, this) })
     on(byText('복사'), function () { copy('https://' + $$('input[aria-label="관리 링크 주소"]')[0].value, this) })
   }

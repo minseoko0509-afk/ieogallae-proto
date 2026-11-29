@@ -42,6 +42,10 @@
   function pinToStage(el) {
     if (el.__pinned) return
     var l = el.offsetLeft, t = el.offsetTop
+    if (l === undefined) { // svg 스티커는 offsetLeft가 없어서 화면 위치로 계산
+      var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect()
+      l = r.left - s.left - stage.clientLeft; t = r.top - s.top - stage.clientTop
+    }
     el.style.position = 'absolute'
     el.style.left = l + 'px'; el.style.top = t + 'px'
     el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.margin = '0'
@@ -57,7 +61,7 @@
       pinToStage(el)
       var sx = e.clientX, sy = e.clientY
       var l0 = parseFloat(el.style.left), t0 = parseFloat(el.style.top)
-      var w = el.offsetWidth, h = el.offsetHeight
+      var w = el.offsetWidth || el.getBoundingClientRect().width, h = el.offsetHeight || el.getBoundingClientRect().height
       var sw = stage.clientWidth, sh = stage.clientHeight
       if (el !== photoBox) el.style.zIndex = ++z
       el.style.cursor = 'grabbing'
@@ -254,6 +258,87 @@
     stage.addEventListener('pointercancel', up)
   }, true)
 
+  // ---------- 완성: 꾸민 초대장을 그림으로 만들어 A4로 넘긴다 ----------
+  function loadImg(src) {
+    return new Promise(function (res) {
+      var i = new Image()
+      i.onload = function () { res(i) }
+      i.onerror = function () { res(null) }
+      i.src = src
+    })
+  }
+  function svgSrc(svg) {
+    var c = svg.cloneNode(true)
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    c.removeAttribute('class'); c.removeAttribute('style')
+    c.setAttribute('width', svg.getBoundingClientRect().width || 24)
+    c.setAttribute('height', svg.getBoundingClientRect().height || 24)
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c))
+  }
+  function visible(el) { return el.offsetParent !== null && !el.classList.contains('hidden') }
+  async function renderInvite() {
+    var W = stage.clientWidth, H = stage.clientHeight, S = 2
+    var out = document.createElement('canvas')
+    out.width = W * S; out.height = H * S
+    var g = out.getContext('2d')
+    g.scale(S, S)
+    g.fillStyle = '#FFE27A'; g.fillRect(0, 0, W, H)
+    var sr = stage.getBoundingClientRect()
+    var layers = Array.prototype.slice.call(stage.children).filter(function (el) {
+      return el !== galleryBox && visible(el)
+    }).map(function (el, i) { return { el: el, z: +(el.style.zIndex || 0), i: i } })
+    layers.sort(function (a, b) { return a.z - b.z || a.i - b.i })
+    for (var k = 0; k < layers.length; k++) {
+      var el = layers[k].el
+      if (el === canvas) {
+        g.imageSmoothingEnabled = false
+        g.drawImage(canvas, 0, 0, canvas.width * CELL, canvas.height * CELL)
+        g.imageSmoothingEnabled = true
+      } else if (el === photoBox) {
+        var r = img.getBoundingClientRect(), x = r.left - sr.left, y = r.top - sr.top, w = r.width, h = r.height
+        var pic = await loadImg(img.src)
+        if (!pic) continue
+        if (img.classList.contains('object-cover')) {
+          g.fillStyle = '#3B2A6B'; g.fillRect(x + 2, y + 2, w, h) // 픽셀 그림자
+          g.fillRect(x, y, w, h)                                   // 테두리
+          var iw = w - 4, ih = h - 4, s = Math.max(iw / pic.width, ih / pic.height)
+          var cw = iw / s, ch = ih / s
+          g.drawImage(pic, (pic.width - cw) / 2, (pic.height - ch) / 2, cw, ch, x + 2, y + 2, iw, ih)
+        } else {
+          var f = Math.min(w / pic.width, h / pic.height), dw = pic.width * f, dh = pic.height * f
+          g.drawImage(pic, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+        }
+      } else {
+        // 테이프(회전된 div 안의 svg)와 스티커(svg)
+        var svg = el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg')
+        if (!svg) continue
+        var im = await loadImg(svgSrc(svg))
+        if (!im) continue
+        var ew = el.offsetWidth || el.getBoundingClientRect().width
+        var eh = el.offsetHeight || el.getBoundingClientRect().height
+        var lx, ty
+        if (el.__pinned || el.style.left) { lx = parseFloat(el.style.left); ty = parseFloat(el.style.top) }
+        else { var b = el.getBoundingClientRect(); lx = b.left - sr.left; ty = b.top - sr.top }
+        var rot = (/rotate\((-?[\d.]+)deg\)/.exec(el.style.transform) || [0, 0])[1] * Math.PI / 180
+        g.save()
+        g.globalAlpha = +(el.style.opacity || 1)
+        g.translate(lx + ew / 2, ty + eh / 2); g.rotate(rot)
+        g.drawImage(im, -ew / 2, -eh / 2, ew, eh)
+        g.restore()
+      }
+    }
+    return out.toDataURL('image/png')
+  }
+  async function finish() {
+    try {
+      var url = await renderInvite()
+      sessionStorage.setItem('ieogallae:invite', url)
+    } catch (e) {
+      try { sessionStorage.removeItem('ieogallae:invite') } catch (e2) {}
+    }
+    location.href = '/a4'
+  }
+
   // ---------- 버튼 클릭: Stitch 원래 스크립트보다 먼저 받아서 처리 ----------
   document.addEventListener('click', function (e) {
     var t = e.target, b
@@ -281,6 +366,7 @@
     else if (t.closest('.pen-off')) setPen(null)
     else if (t.closest('.pen-clear')) ctx.clearRect(0, 0, canvas.width, canvas.height)
     else if ((b = t.closest('button')) && b.innerText.trim() === '처음으로') location.reload()
+    else if (b && b.innerText.trim() === '이대로 완성하기') finish()
     else return
     e.stopPropagation()
   }, true)
