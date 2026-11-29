@@ -41,13 +41,13 @@ window.RES = (function () {
       if (p.me) {
         var s = mine.days[d] || { st: 'ok' }
         if (s.st === 'ok') r.ok.push(p)
-        else if (s.st === 'part') r.part.push({ name: p.name, ch: p.ch, time: hours(s.from, s.to) })
+        else if (s.st === 'part') r.part.push({ name: p.name, ch: p.ch, time: hours(s.from, s.to), from: s.from, to: s.to })
         else r.no.push(p)
         return
       }
       var v = rnd(d, k)
       if (v < 0.45) r.ok.push(p)
-      else if (v < 0.78) r.part.push({ name: p.name, ch: p.ch, time: hours(18 + Math.floor(rnd(d, k + 50) * 3), 24) })
+      else if (v < 0.78) { var f0 = 18 + Math.floor(rnd(d, k + 50) * 3); r.part.push({ name: p.name, ch: p.ch, time: hours(f0, 24), from: f0, to: 24 }) }
       else r.no.push(p)
     })
     r.score = r.ok.length * 2 + r.part.length
@@ -72,7 +72,11 @@ window.RES = (function () {
   var final = null
   try { final = localStorage.getItem('ieogallae:final') } catch (e) {}
   var finalR = top.filter(function (r) { return iso(r.d) === final })[0] || top[0]
-  function setFinal(r) { finalR = r; try { localStorage.setItem('ieogallae:final', iso(r.d)) } catch (e) {} }
+  function setFinal(r) {
+    finalR = r
+    try { localStorage.setItem('ieogallae:final', iso(r.d)) } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('ig:final', { detail: r })) } catch (e) {}
+  }
   if (id === 'c2') setFinal(top[0]) // 잠정 결과를 다시 보면 1위가 기본
 
   // Stitch 예시 날짜 → 결과 날짜
@@ -225,5 +229,5 @@ window.RES = (function () {
   if (['d1', 'd2', 'og-2'].indexOf(id) >= 0) swapText([[SAMPLE[0], label(finalR.d)]])
   if (id === 'c2-s') swapText(SAMPLE.map(function (s, k) { return [s, top[k] ? label(top[k].d) : s] }))
 
-  return { top: top, final: function () { return { y: Y, m: M, d: finalR.d } } }
+  return { top: top, final: function () { return { y: Y, m: M, d: finalR.d } }, finalDay: function () { return finalR } }
 })()

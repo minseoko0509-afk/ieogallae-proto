@@ -656,11 +656,76 @@
   // ---------- B6, C1 다시 공유 ----------
   if (id === 'b6' || id === 'c1') on(byText('다시 공유'), function () { share(this) })
 
+  // ---------- C3 만나는 시간, 미응답자 경고 ----------
+  // 시간: A2 점심 12:00 / 저녁·상관없음 18:00. 고른 날짜에 부분 가능인 사람이 있으면 다 같이 되는 시간으로.
+  //   직접 고친 값은 localStorage ieogallae:time 에 남고, 날짜를 바꾸면 다시 계산한다.
+  if (id === 'c3') {
+    var timeIn = $$('label input[type="text"]').filter(function (x) { return /^\d{1,2}:\d{2}$/.test(x.value) })[0]
+    var hh = function (h) { return String(h).padStart(2, '0') + ':00' }
+    var autoTime = function (r) {
+      var base = IG.get('slot') === '점심' ? 12 : 18
+      var parts = (r && r.part) || []
+      if (!parts.length) return hh(base)
+      var lo = Math.max.apply(null, parts.map(function (p) { return p.from }))
+      var hi = Math.min.apply(null, parts.map(function (p) { return p.to }))
+      return hh(base >= lo && base < hi ? base : lo)
+    }
+    var saveTime = function () { try { localStorage.setItem('ieogallae:time', timeIn.value) } catch (e) {} }
+    if (timeIn) {
+      var savedT = null
+      try { savedT = localStorage.getItem('ieogallae:time-edit') === '1' ? localStorage.getItem('ieogallae:time') : null } catch (e) {}
+      timeIn.value = savedT || autoTime(window.RES && RES.finalDay && RES.finalDay())
+      saveTime()
+      timeIn.addEventListener('input', function () { saveTime(); try { localStorage.setItem('ieogallae:time-edit', '1') } catch (e) {} })
+      document.addEventListener('ig:final', function (e) {
+        timeIn.value = autoTime(e.detail); saveTime()
+        try { localStorage.removeItem('ieogallae:time-edit') } catch (e2) {}
+      })
+    }
+    // 경고 모달: 화면에서는 빼 두고, 확정하기를 눌렀을 때 답 안 한 사람이 있으면 띄운다
+    var modal = $$('section[aria-label="미응답자 경고 모달 변형"]')[0]
+    var nPeople = 6
+    try { nPeople = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+    var answered = Math.max(Math.ceil(nPeople * 0.7), nPeople - 1)
+    var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
+    var missing = NAMES.slice(answered, nPeople)
+    if (modal) {
+      modal.parentNode.removeChild(modal)
+      var badge = modal.firstElementChild
+      if (badge && text(badge) === 'C3 경고 모달') badge.style.display = 'none'
+      modal.style.cssText = 'position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center'
+      var box = modal.querySelector('[role="alertdialog"]')
+      if (box) box.style.maxWidth = '358px'
+      var h2 = modal.querySelector('h2')
+      if (h2 && missing.length) {
+        var who = missing.join(', '), last = who.charCodeAt(who.length - 1) - 0xac00
+        h2.textContent = '아직 ' + who + (last >= 0 && last < 11172 && last % 28 ? '이' : '가') + ' 답 안 했어. 그래도 확정할까?'
+      }
+      document.body.appendChild(modal)
+      modal.addEventListener('click', function (e) { if (e.target === modal) { modal.style.display = 'none'; document.body.style.overflow = '' } })
+    }
+    on(byText('확정하기'), function (e) {
+      e.preventDefault()
+      if (timeIn) saveTime()
+      if (modal && missing.length) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden' }
+      else location.href = '/d1'
+    })
+  }
+  // ---------- 확정 뒤 화면: 만나는 시간 ----------
+  var MEET = null
+  try { MEET = localStorage.getItem('ieogallae:time') } catch (e) {}
+  if (MEET && !/^\d{1,2}:\d{2}$/.test(MEET)) MEET = null
+  if (MEET && MEET !== '18:00' && ['d1', 'd2'].indexOf(id) >= 0) retext(/(\d+월 \d+일 \([일월화수목금토]\)) 18:00/, '$1 ' + MEET)
+
   // ---------- D1 캘린더 추가 ----------
   if (id === 'd1') {
-    var TITLE = IG.get('title'), S = '20261220T180000', E = '20261220T210000'
+    var TITLE = IG.get('title')
+    var tm = (MEET || '18:00').split(':'), t0 = +tm[0], t1 = t0 + 3
+    var hms = function (h, m) { return 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00' }
+    var ymd = '20261220'
     // C2·C3에서 고른 날짜
-    if (window.RES && RES.top) { var f = RES.final(), ymd = f.y + String(f.m).padStart(2, '0') + String(f.d).padStart(2, '0'); S = ymd + 'T180000'; E = ymd + 'T210000' }
+    if (window.RES && RES.top) { var f = RES.final(); ymd = f.y + String(f.m).padStart(2, '0') + String(f.d).padStart(2, '0') }
+    var S = ymd + hms(t0, +tm[1]), E = ymd + (t1 > 23 ? hms(23, 59) : hms(t1, +tm[1]))
     on(byText('구글 캘린더에 추가'), function () {
       window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) +
         '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
