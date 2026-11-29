@@ -2,7 +2,7 @@
 // 바꾸는 것은 세 가지뿐이다.
 //   1. tailwind CDN 스크립트 -> 미리 빌드한 /tw.css
 //   2. Stitch가 표시한 화면 높이(data-stitch-vh)를 실제 폰 화면 높이로
-//   3. 버튼 연결용 /nav.js 추가
+//   3. 버튼 연결용 /nav.js, 화면 안 동작용 /interact.js 추가
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
@@ -59,7 +59,7 @@ for (const dir of readdirSync(SRC)) {
     .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
       `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', '<script src="/nav.js"></script>\n</body>')
+    .replace('</body>', '<script src="/interact.js"></script>\n<script src="/nav.js"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }

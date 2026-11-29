@@ -1,0 +1,276 @@
+// 화면 안에서만 바뀌는 동작 (선택, 토글, 숫자, 복사 등).
+// 새 디자인은 만들지 않고, 같은 화면에 이미 있는 Stitch 스타일만 옮겨 쓴다.
+(function () {
+  var id = document.body.getAttribute('data-screen')
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)) }
+  function text(el) { return (el.innerText || '').replace(/\s+/g, ' ').trim() }
+  function byText(t, sel) { return $$(sel || 'button').filter(function (el) { return text(el) === t })[0] }
+  function on(el, fn) { if (el) { el.style.cursor = 'pointer'; el.addEventListener('click', fn) } }
+
+  // 두 요소의 클래스를 (자식까지) 맞바꾼다: 선택된 모양 <-> 안 선택된 모양
+  function swapLook(a, b) {
+    if (!a || !b || a === b) return
+    var c = a.className; a.className = b.className; b.className = c
+    ;['aria-selected', 'aria-checked', 'aria-pressed'].forEach(function (k) {
+      var x = a.getAttribute(k), y = b.getAttribute(k)
+      if (x !== null && y !== null) { a.setAttribute(k, y); b.setAttribute(k, x) }
+    })
+    var ka = a.children, kb = b.children
+    for (var i = 0; i < Math.min(ka.length, kb.length); i++) {
+      if (ka[i].tagName === kb[i].tagName && ka[i].tagName !== 'svg') {
+        var t = ka[i].getAttribute('data-design-text-token'), u = kb[i].getAttribute('data-design-text-token')
+        swapLook(ka[i], kb[i])
+        if (t !== null && u !== null) { ka[i].setAttribute('data-design-text-token', u); kb[i].setAttribute('data-design-text-token', t) }
+      }
+    }
+  }
+  // 하나만 고르는 버튼 묶음. isOn(el)로 지금 골라진 걸 찾는다.
+  function single(buttons, isOn, after) {
+    buttons.forEach(function (b) {
+      on(b, function () {
+        var cur = buttons.filter(isOn)[0]
+        if (cur !== b) swapLook(cur, b)
+        if (after) after(b)
+      })
+    })
+  }
+  var primary = function (el) { return el.classList.contains('bg-primary') }
+
+  // 잠깐 글자를 바꿔 보여준다 (복사됐어 등)
+  function flash(btn, msg) {
+    var span = btn.querySelector('span:not(.material-symbols-outlined)') || btn
+    if (span.__old === undefined) span.__old = span.textContent
+    span.textContent = msg
+    clearTimeout(span.__t)
+    span.__t = setTimeout(function () { span.textContent = span.__old }, 1500)
+  }
+  function copy(str, btn) {
+    var done = function () { flash(btn, '복사됐어!') }
+    if (navigator.clipboard) navigator.clipboard.writeText(str).then(done, done)
+    else done()
+  }
+  var SHARE_URL = location.origin + '/b1'
+  function share(btn) {
+    if (navigator.share) navigator.share({ title: '이어갈래?', text: '연말 방어회 모임 날짜 정하자!', url: SHARE_URL }).catch(function () {})
+    else copy(SHARE_URL, btn)
+  }
+
+  // ---------- A1 인원 수 ----------
+  if (id === 'a1') {
+    var num = $$('span.tabular-nums').filter(function (s) { return /^\d+$/.test(text(s)) })[0]
+    var info = $$('p, span').filter(function (s) { return /명 중 \d+명\(70%\)/.test(text(s)) && !s.children.length })[0]
+    var set = function (n) {
+      n = Math.max(2, Math.min(15, n))
+      num.textContent = n
+      if (info) info.textContent = n + '명 중 ' + Math.ceil(n * 0.7) + '명(70%)이 답하면 결과가 나와'
+    }
+    on($$('[aria-label="인원 수 줄이기"]')[0], function () { set(+num.textContent - 1) })
+    on($$('[aria-label="인원 수 늘리기"]')[0], function () { set(+num.textContent + 1) })
+  }
+
+  // ---------- A2 달력 범위 + 시간대 ----------
+  if (id === 'a2') {
+    single(['점심', '저녁', '상관없음'].map(function (t) { return byText(t) }), primary)
+
+    var label = $$('span').filter(function (s) { return /^\d{4}년 \d{1,2}월$/.test(text(s)) })[0]
+    var grid = $$('div.grid-cols-7')[0]
+    var cells = $$('div.h-\\[36px\\]', grid)
+    var cls = {
+      start: cells[0].className,
+      mid: cells[1].className,
+      end: cells[cells.length - 1].className,
+      out: 'h-[36px] text-on-surface flex items-center justify-center font-body text-body-md tabular-nums',
+    }
+    cls.one = cls.start.replace('rounded-l-full', 'rounded-full')
+    var heads = $$('span', grid).filter(function (s) { return text(s) })
+    var y = 2026, m = 11, start = new Date(2026, 11, 1), end = new Date(2026, 11, 31)
+    var DAY = 86400000
+    function render() {
+      label.textContent = y + '년 ' + (m + 1) + '월'
+      grid.innerHTML = ''
+      heads.forEach(function (h) { grid.appendChild(h) })
+      var first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate()
+      for (var i = 0; i < first; i++) grid.appendChild(document.createElement('span'))
+      for (var d = 1; d <= days; d++) {
+        var t = new Date(y, m, d), c = document.createElement('div'), k = 'out'
+        if (end && +t === +start && +t === +end) k = 'one'
+        else if (+t === +start) k = end ? 'start' : 'one'
+        else if (end && +t === +end) k = 'end'
+        else if (end && t > start && t < end) k = 'mid'
+        c.className = cls[k]
+        c.textContent = d
+        c.style.cursor = 'pointer'
+        c.addEventListener('click', pick.bind(null, t))
+        grid.appendChild(c)
+      }
+    }
+    function pick(t) {
+      if (end || t < start) { start = t; end = null }
+      else end = new Date(Math.min(+t, +start + 34 * DAY)) // 최대 5주
+      render()
+    }
+    on($$('[aria-label="이전 달"]')[0], function () { m--; if (m < 0) { m = 11; y-- } render() })
+    on($$('[aria-label="다음 달"]')[0], function () { m++; if (m > 11) { m = 0; y++ } render() })
+    render()
+  }
+
+  // ---------- A3 마감 시각 토글 + 알림 ----------
+  if (id === 'a3') {
+    var sw = $$('[role="switch"]')[0]
+    on(sw, function () {
+      var v = sw.getAttribute('aria-checked') !== 'true'
+      sw.setAttribute('aria-checked', String(v))
+      sw.classList.toggle('bg-border', !v); sw.classList.toggle('bg-primary', v)
+      sw.classList.toggle('justify-start', !v); sw.classList.toggle('justify-end', v)
+    })
+    var mail = byText('이메일로 받기'), push = byText('웹 푸시로 받기')
+    var mailInput = $$('input[type="email"]')[0]
+    var mailBox = mailInput && mailInput.closest('label')
+    var onLook = mail.className, onSpan = mail.firstElementChild.className
+    var offLook = push.className, offSpan = push.firstElementChild.className
+    var mailOn = true
+    on(mail, function () {
+      mailOn = !mailOn
+      mail.className = mailOn ? onLook : offLook
+      mail.firstElementChild.className = mailOn ? onSpan : offSpan
+      if (mailBox) mailBox.style.display = mailOn ? '' : 'none'
+    })
+    // 알림을 하나도 안 골랐으면 경고 모달(A3-M)로
+    on(byText('초대장 꾸미기'), function () { location.href = mailOn ? '/a3-c' : '/a3-m' })
+  }
+
+  // ---------- A3-C 처음으로 + 테이프 ----------
+  if (id === 'a3-c') {
+    on(byText('처음으로'), function () { location.reload() })
+    var tapes = $$('.tape-btn').filter(function (b) { return b.getAttribute('data-tape') !== 'none' })
+    var none = $$('.tape-btn[data-tape="none"]')[0]
+    var tl = document.getElementById('tape-tl'), tr = document.getElementById('tape-tr')
+    var picked = tapes.filter(function (b) { return b.classList.contains('bg-yellow') })
+    function look(b, v) {
+      b.classList.toggle('bg-yellow', v); b.classList.toggle('border-primary', v)
+      b.classList.toggle('bg-surface', !v); b.classList.toggle('border-border', !v)
+    }
+    function paint() {
+      tapes.forEach(function (b) { look(b, picked.indexOf(b) >= 0) })
+      ;[tl, tr].forEach(function (svg, i) {
+        var b = picked[i]
+        if (!b) { svg.classList.add('hidden'); return }
+        var src = b.querySelector('svg')
+        svg.setAttribute('viewBox', src.getAttribute('viewBox'))
+        svg.setAttribute('preserveAspectRatio', 'none')
+        svg.innerHTML = src.innerHTML
+        svg.classList.remove('hidden')
+      })
+    }
+    // Stitch 원래 테이프 코드보다 먼저 받아서 대신 처리한다
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.tape-btn')
+      if (!b) return
+      e.stopPropagation()
+      if (b === none) picked = []
+      else if (picked.indexOf(b) >= 0) picked.splice(picked.indexOf(b), 1)
+      else { picked.push(b); if (picked.length > 2) picked.shift() }
+      paint()
+    }, true)
+  }
+
+  // ---------- A4 링크 복사 ----------
+  if (id === 'a4') {
+    on(byText('링크 복사'), function () { copy(SHARE_URL, this) })
+    on(byText('복사'), function () { copy('https://' + $$('input[aria-label="관리 링크 주소"]')[0].value, this) })
+  }
+
+  // ---------- B3 캡처 추가/삭제 ----------
+  if (id === 'b3') {
+    var slots = $$('section[aria-label="달력 캡처 업로드 슬롯"]')[0]
+    var filledT = slots.children[0].cloneNode(true)
+    var addT = $$('button', slots).filter(function (b) { return text(b) === '+ 추가' })[0].cloneNode(true)
+    var picker = document.createElement('input')
+    picker.type = 'file'; picker.accept = 'image/*'; picker.style.display = 'none'
+    document.body.appendChild(picker)
+    var target = null, n = 1
+    function wire() {
+      Array.prototype.forEach.call(slots.children, function (el) {
+        if (el.__wired) return
+        el.__wired = true
+        if (el.tagName === 'BUTTON') on(el, function () { target = el; picker.click() })
+        else on(el.querySelector('button'), function () { var a = addT.cloneNode(true); slots.replaceChild(a, el); wire() })
+      })
+    }
+    picker.addEventListener('change', function () {
+      if (!picker.files[0] || !target) return
+      var f = filledT.cloneNode(true)
+      n++
+      var cap = $$('span', f).filter(function (s) { return /캡처$/.test(text(s)) })[0]
+      if (cap) cap.textContent = '캡처 ' + n
+      f.querySelector('button').setAttribute('aria-label', '캡처 ' + n + ' 삭제')
+      slots.replaceChild(f, target)
+      picker.value = ''
+      wire()
+    })
+    wire()
+  }
+
+  // ---------- B5-M 날짜 탭: 가능 <-> 불가 ----------
+  if (id === 'b5-m') {
+    var days = $$('button[aria-label^="12월 "]')
+    var sample = {}
+    days.forEach(function (b) {
+      var st = b.getAttribute('aria-label').split(' ').pop()
+      if (!sample[st]) sample[st] = { cls: b.className, html: b.innerHTML, num: text(b) }
+    })
+    days.forEach(function (b) {
+      on(b, function () {
+        var parts = b.getAttribute('aria-label').split(' ')
+        var next = parts.pop() === '가능' ? '불가' : '가능'
+        var s = sample[next]
+        if (!s) return
+        var d = text(b)
+        b.className = s.cls
+        b.innerHTML = s.html.replace('>' + s.num + '<', '>' + d + '<')
+        b.setAttribute('aria-label', parts.join(' ') + ' ' + next)
+      })
+    })
+  }
+
+  // ---------- B5-N 이메일/웹 푸시 ----------
+  if (id === 'b5-n') {
+    var bm = byText('이메일로 알려줘'), bp = byText('웹 푸시로 알려줘')
+    on(bm, function () { if (!primary(bm)) swapLook(bp, bm) })
+    on(bp, function () { location.href = '/b5-t' })
+  }
+
+  // ---------- B5-T iOS / Android ----------
+  if (id === 'b5-t') {
+    var tabs = $$('[role="tab"]')
+    var steps = $$('p').filter(function (p) { return /→|알림 허용/.test(text(p)) && !p.children.length })
+    var IOS = steps.map(function (p) { return p.textContent })
+    var ANDROID = ['카톡 오른쪽 위 ⋮ → 다른 브라우저로 열기', '크롬 오른쪽 위 ⋮ → 홈 화면에 추가', '홈 화면 아이콘으로 열고 알림 허용']
+    single(tabs, function (t) { return t.getAttribute('aria-selected') === 'true' }, function (t) {
+      var list = text(t) === 'Android' ? ANDROID : IOS
+      steps.forEach(function (p, i) { if (list[i]) p.textContent = list[i] })
+    })
+  }
+
+  // ---------- B6, C1 다시 공유 ----------
+  if (id === 'b6' || id === 'c1') on(byText('다시 공유'), function () { share(this) })
+
+  // ---------- D1 캘린더 추가 ----------
+  if (id === 'd1') {
+    var TITLE = '연말 방어회 모임', S = '20261220T180000', E = '20261220T210000'
+    on(byText('구글 캘린더에 추가'), function () {
+      window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) +
+        '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
+    })
+    on(byText('폰 캘린더 (.ics)'), function () {
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ieogallae//KO', 'BEGIN:VEVENT',
+        'UID:ieogallae-demo@ieogallae', 'DTSTAMP:20261129T000000Z',
+        'DTSTART;TZID=Asia/Seoul:' + S, 'DTEND;TZID=Asia/Seoul:' + E,
+        'SUMMARY:' + TITLE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+      var a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+      a.download = 'ieogallae.ics'
+      document.body.appendChild(a); a.click(); a.remove()
+    })
+  }
+})()
