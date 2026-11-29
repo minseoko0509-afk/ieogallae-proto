@@ -100,7 +100,7 @@
     state = { key: key, ocrId: ocrId, days: {} }
     var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
     for (var d = 1; d <= DAYS; d++) {
-      if (read) state.days[d] = read[d] ? { st: 'no', text: read[d] } : { st: 'ok', text: '' }
+      if (read) state.days[d] = read[d] ? fromText(read[d]) : { st: 'ok', text: '' }
       else if (!ocr && key === '2026-12') {
         // 캡처 없이 왔으면 Stitch 예시 그대로
         var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
@@ -110,6 +110,20 @@
     }
     if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
     save()
+  }
+  // 읽힌 글자에 정확한 시간(18:00, 오후 6시 등)이 있으면 부분 가능, 없으면 불가
+  //   일정이 낮(18시 전)이면 끝난 뒤부터 24시까지, 저녁이면 12시부터 시작 전까지 되는 걸로
+  function fromText(t) {
+    var hs = [], re = /(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})(?::(\d{2})|시)/g, m
+    while ((m = re.exec(t))) {
+      var h = +m[2]
+      if (/오후|PM|pm/.test(m[1] || '') && h < 12) h += 12
+      if (h <= 24) hs.push(h + (m[3] ? +m[3] / 60 : 0))
+    }
+    if (!hs.length) return { st: 'no', text: t }
+    var a = Math.min.apply(null, hs), b = hs.length > 1 ? Math.max.apply(null, hs) : a + 1
+    if (a < 18) return { st: 'part', text: t, from: Math.min(23, Math.ceil(b)), to: 24 }
+    return { st: 'part', text: t, from: 12, to: Math.max(13, Math.floor(a)) }
   }
   function save() { set(localStorage, 'ieogallae:b5', state) }
 

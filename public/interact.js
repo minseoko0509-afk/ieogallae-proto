@@ -390,6 +390,38 @@
     nameInput.className = 'w-full min-h-[44px] px-gutter-md py-2 rounded bg-surface border-[1.5px] border-border font-body text-body-md text-on-surface placeholder:text-muted focus:border-primary focus:ring-0'
     fieldBox.replaceWith(nameInput)
 
+    // 내 캐릭터 고르기 (뒤 화면에서 내 자리·이름표에 들어간다, me.js)
+    var CHARS = [['bbiru', '삐루'], ['cat', '고양이'], ['rabbit', '토끼'], ['duck', '오리'], ['penguin', '펭귄'], ['seal', '물범'], ['sheep', '양']]
+    var myChar = 'bbiru'
+    try { myChar = localStorage.getItem('ieogallae:char') || 'bbiru' } catch (e) {}
+    var charBox = document.createElement('div')
+    charBox.className = 'flex flex-col gap-gutter-xs'
+    charBox.innerHTML = '<span class="font-body text-body-bold text-on-surface">내 캐릭터</span>' +
+      '<div class="grid grid-cols-4 gap-gutter-sm" role="radiogroup" aria-label="내 캐릭터"></div>' +
+      '<span class="font-caption text-caption-sm text-on-surface">친구들한테 이 캐릭터로 보여</span>'
+    var charGrid = charBox.querySelector('[role="radiogroup"]')
+    var PICK_ON = 'min-h-[72px] bg-yellow border-2 border-primary shadow-[2px_2px_0_#3B2A6B] flex flex-col items-center justify-center gap-0.5 p-1'
+    var PICK_OFF = 'min-h-[72px] bg-surface-subtle border-2 border-border shadow-[2px_2px_0_#3B2A6B] flex flex-col items-center justify-center gap-0.5 p-1'
+    CHARS.forEach(function (c) {
+      var b = document.createElement('button')
+      b.type = 'button'
+      b.setAttribute('role', 'radio')
+      b.setAttribute('aria-label', c[1])
+      b.innerHTML = '<img src="/chars/' + c[0] + '.png" alt="" class="w-10 h-10 object-contain">' +
+        '<span class="font-caption text-caption-sm text-on-surface leading-none">' + c[1] + '</span>'
+      b.__key = c[0]
+      on(b, function () { myChar = c[0]; paint(); try { localStorage.setItem('ieogallae:char', myChar) } catch (e) {} })
+      charGrid.appendChild(b)
+    })
+    function paint() {
+      Array.prototype.forEach.call(charGrid.children, function (b) {
+        b.className = b.__key === myChar ? PICK_ON : PICK_OFF
+        b.setAttribute('aria-checked', String(b.__key === myChar))
+      })
+    }
+    paint()
+    nameInput.parentElement.insertAdjacentElement('afterend', charBox)
+
     // 다음 버튼, 뒤로 화살표: 그림으로만 있던 걸 누를 수 있게
     var nextBox = $$('div.bg-primary').filter(function (d) { return !overlay.contains(d) && text(d) === '다음' })[0]
     var back = $$('.material-symbols-outlined').filter(function (s) { return text(s) === 'arrow_back' })[0]
@@ -398,7 +430,7 @@
     function submit() {
       var name = nameInput.value.trim()
       if (!name) { nameInput.focus(); return }
-      try { sessionStorage.setItem('ieogallae:name', name) } catch (e) {}
+      try { sessionStorage.setItem('ieogallae:name', name); localStorage.setItem('ieogallae:char', myChar) } catch (e) {}
       if (ANSWERED.indexOf(name) >= 0) {
         title.textContent = "'" + name + "' 이름으로 응답이 이미 있어"
         overlay.style.display = ''
@@ -441,6 +473,76 @@
 
   // ---------- B5-N 이메일/웹 푸시 ----------
   if (id === 'b5-n') {
+    // 일정 나오는 날: 달력 아이콘(또는 칸)을 누르면 픽셀 달력이 열리고, 고른 날이 칸에 들어간다
+    var dayInput = $$('input[readonly]')[0]
+    retext(/그날 알려줄게\. 응답 고치러 와줘/, '그날 알려줄게. 다시 답장하러 와줘.')
+    if (dayInput) {
+      var WK = '일월화수목금토'
+      var picked = new Date(2026, 11, 5)
+      var view = new Date(2026, 11, 1)
+      var today = new Date(); today.setHours(0, 0, 0, 0)
+      var fieldWrap = dayInput.parentElement
+      var icon = fieldWrap.querySelector('svg')
+      var openBtn = document.createElement('button')
+      openBtn.type = 'button'
+      openBtn.setAttribute('aria-label', '달력 열기')
+      openBtn.className = 'absolute right-0 top-0 h-full min-w-[44px] flex items-center justify-center'
+      if (icon) { icon.classList.remove('absolute', 'right-3', 'pointer-events-none'); openBtn.appendChild(icon) }
+      fieldWrap.appendChild(openBtn)
+      var cal = document.createElement('div')
+      cal.className = 'w-full bg-surface-subtle border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] flex flex-col'
+      cal.style.display = 'none'
+      cal.setAttribute('role', 'dialog')
+      cal.setAttribute('aria-label', '일정 나오는 날 고르기')
+      var NAV = 'min-w-[36px] min-h-[36px] bg-surface border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] flex items-center justify-center font-body text-body-bold text-on-surface'
+      cal.innerHTML = '<div class="flex items-center justify-between bg-yellow border-b-[1.5px] border-border px-gutter-sm py-gutter-xs">' +
+        '<button type="button" aria-label="이전 달" class="' + NAV + '">‹</button>' +
+        '<span class="font-body text-body-bold text-on-yellow tabular-nums"></span>' +
+        '<button type="button" aria-label="다음 달" class="' + NAV + '">›</button></div>' +
+        '<div class="grid grid-cols-7 gap-1 p-gutter-sm text-center"></div>'
+      fieldWrap.parentElement.insertBefore(cal, fieldWrap.nextSibling)
+      cal.addEventListener('click', function (e) { e.preventDefault() }) // label 안이라 빈 곳을 눌러도 칸이 눌리지 않게
+      var calTitle = cal.querySelector('span'), calGrid = cal.querySelector('.grid')
+      var calNav = cal.querySelectorAll('button')
+      function fmt(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WK[d.getDay()] + ')' }
+      function drawCal() {
+        calTitle.textContent = view.getFullYear() + '년 ' + (view.getMonth() + 1) + '월'
+        calGrid.innerHTML = ''
+        for (var w = 0; w < 7; w++) {
+          var h = document.createElement('span')
+          h.className = 'font-caption text-caption-sm text-on-surface py-1'
+          h.textContent = WK[w]
+          calGrid.appendChild(h)
+        }
+        for (var e = 0; e < view.getDay(); e++) calGrid.appendChild(document.createElement('span'))
+        var n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate()
+        for (var d = 1; d <= n; d++) (function (day) {
+          var dt = new Date(view.getFullYear(), view.getMonth(), day)
+          var b = document.createElement('button')
+          b.type = 'button'
+          b.textContent = day
+          var sel = dt.getTime() === picked.getTime(), past = dt < today
+          b.disabled = past
+          b.setAttribute('aria-label', fmt(dt))
+          b.className = 'h-9 font-caption text-caption-sm tabular-nums border-[1.5px] ' + (sel
+            ? 'bg-primary text-on-primary border-border shadow-[2px_2px_0_#3B2A6B]'
+            : past ? 'bg-surface-subtle text-muted border-transparent' : 'bg-surface text-on-surface border-border')
+          if (!past) on(b, function () { picked = dt; dayInput.value = fmt(dt); cal.style.display = 'none' })
+          calGrid.appendChild(b)
+        })(d)
+      }
+      function toggleCal() {
+        var open = cal.style.display === 'none'
+        if (open) { view = new Date(picked.getFullYear(), picked.getMonth(), 1); drawCal() }
+        cal.style.display = open ? '' : 'none'
+      }
+      // 칸이 <label> 안이라 누르면 두 번 열리지 않게 기본 동작은 막는다
+      openBtn.addEventListener('click', function (e) { e.preventDefault(); toggleCal() })
+      dayInput.style.cursor = 'pointer'
+      dayInput.addEventListener('click', function (e) { e.preventDefault(); toggleCal() })
+      on(calNav[0], function (e) { e.preventDefault(); view.setMonth(view.getMonth() - 1); drawCal() })
+      on(calNav[1], function (e) { e.preventDefault(); view.setMonth(view.getMonth() + 1); drawCal() })
+    }
     var bm = byText('이메일로 알려줘'), bp = byText('웹 푸시로 알려줘')
     on(bm, function () { if (!primary(bm)) { swapLook(bp, bm); flag('b5-n', false) } })
     // 웹 푸시는 안내(B5-T)에서 "알림 허용했어"를 누르고 돌아오면 선택된다
