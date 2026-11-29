@@ -71,7 +71,7 @@ for (const dir of readdirSync(SRC)) {
     .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
       `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', '<script src="/people.js"></script>\n<script src="/me.js"></script>\n<script src="/calread.js"></script>\n<script src="/calscreens.js"></script>\n<script src="/interact.js"></script>\n<script src="/decorate.js"></script>\n<script src="/nav.js"></script>\n</body>')
+    .replace('</body>', '<script src="/people.js"></script>\n<script src="/me.js"></script>\n<script src="/settings.js"></script>\n<script src="/calread.js"></script>\n<script src="/calscreens.js"></script>\n<script src="/interact.js"></script>\n<script src="/decorate.js"></script>\n<script src="/nav.js"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }

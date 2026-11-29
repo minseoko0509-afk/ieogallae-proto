@@ -49,6 +49,7 @@
     })
     var saved = localStorage.getItem('ieogallae:month')
     if (KEYS.indexOf(saved) >= 0) pick(KEYS.indexOf(saved))
+    else if (window.IG && KEYS.indexOf(IG.get('start').slice(0, 7)) >= 0) pick(KEYS.indexOf(IG.get('start').slice(0, 7))) // A2에서 고른 달
     function finish(ok, month) {
       done = true
       progress(1)

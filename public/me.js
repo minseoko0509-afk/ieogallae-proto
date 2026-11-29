@@ -17,7 +17,11 @@
     })
   }
   // 이미 응답한 이름으로 고치러 온 거면(예: 민서) 그 사람 자리에, 아니면 예시 '지안' 자리에
-  var me = name && name !== SAMPLE && tagsOf(name).length ? name : SAMPLE
+  // 주최자 이름을 바꿨어도 화면엔 아직 예시 이름(민서)으로 있다 (settings.js가 나중에 바꾼다)
+  var host = null
+  try { host = (JSON.parse(localStorage.getItem('ieogallae:setup')) || {}).host } catch (e) {}
+  var look = name && host && name === host ? '민서' : name
+  var me = look && look !== SAMPLE && tagsOf(look).length ? look : SAMPLE
   tagsOf(me).forEach(function (el) {
     if (name && me === SAMPLE) {
       Array.prototype.forEach.call(el.childNodes, function (k) { if (k.nodeType === 3 && k.nodeValue.trim()) k.nodeValue = name })
