@@ -119,6 +119,47 @@
     }
   }
 
+  // ---------- L0 삐루 두 날개 흔들기 ----------
+  // 날개만 조금씩 돌린 그림 8장(바깥 여백 24px 포함, 367×342)을 한 칸씩 넘긴다. 픽셀 애니메이션처럼 끊어서.
+  if (id === 'l0') {
+    var lb = $$('img[alt="이어갈래 마스코트 삐루"]')[0]
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (lb && !calm) {
+      var OW = 319, OH = 294, PAD = 24
+      var frames = []
+      for (var fi = 0; fi < 8; fi++) {
+        var fim = document.createElement('img')
+        fim.src = '/chars/bbiru-l0-wave-' + fi + '.png'; fim.alt = ''; fim.setAttribute('aria-hidden', 'true')
+        fim.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;max-width:none'
+        lb.parentElement.appendChild(fim)
+        frames.push(fim)
+      }
+      var place = function () {
+        var k = lb.offsetWidth / OW
+        frames.forEach(function (f) {
+          f.style.width = (OW + 2 * PAD) * k + 'px'; f.style.height = (OH + 2 * PAD) * k + 'px'
+          f.style.left = lb.offsetLeft - PAD * k + 'px'; f.style.top = lb.offsetTop - PAD * k + 'px'
+        })
+      }
+      place(); window.addEventListener('resize', place)
+      if (!lb.complete) lb.addEventListener('load', place)
+      var cur = -1
+      var showF = function (k) {
+        if (cur >= 0) frames[cur].style.visibility = 'hidden'
+        frames[k].style.visibility = 'visible'; cur = k
+        lb.style.visibility = 'hidden'
+      }
+      var step = 0
+      var wave = function () {
+        // 두 번 흔들고(8칸 × 2) 잠깐 쉰다
+        showF(step % 8); step++
+        if (step < 16) setTimeout(wave, 110)
+        else { step = 0; setTimeout(wave, 1400) }
+      }
+      setTimeout(wave, 500)
+    }
+  }
+
   // ---------- A1 인원 수 ----------
   if (id === 'a1') {
     var num = $$('span.tabular-nums').filter(function (s) { return /^\d+$/.test(text(s)) })[0]
