@@ -53,10 +53,27 @@
     clearTimeout(span.__t)
     span.__t = setTimeout(function () { span.textContent = span.__old }, 1500)
   }
+  // 클립보드 복사. 카톡 인앱 브라우저처럼 clipboard API가 막힌 곳은 예전 방식으로 한 번 더 시도한다.
+  function legacyCopy(str) {
+    var ta = document.createElement('textarea')
+    ta.value = str
+    ta.setAttribute('readonly', '')
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px'
+    document.body.appendChild(ta)
+    ta.focus(); ta.select(); ta.setSelectionRange(0, str.length)
+    var ok = false
+    try { ok = document.execCommand('copy') } catch (e) {}
+    ta.remove()
+    return ok
+  }
   function copy(str, btn) {
     var done = function () { flash(btn, '복사됐어!') }
-    if (navigator.clipboard) navigator.clipboard.writeText(str).then(done, done)
-    else done()
+    var fallback = function () {
+      if (legacyCopy(str)) done()
+      else { flash(btn, '복사 안 됐어'); window.prompt('이 링크를 길게 눌러 복사해줘', str) }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(str).then(done, fallback)
+    else fallback()
   }
   var SHARE_URL = location.origin + '/b1'
   function share(btn) {
