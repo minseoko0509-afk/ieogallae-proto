@@ -293,35 +293,70 @@
   }
 
   // ---------- B3 캡처 추가/삭제 ----------
+  // B3: 예시 캡처 없이 빈 칸 3개로 시작. "+ 추가"를 누르면 갤러리에서 캘린더 캡처를 골라 넣는다.
+  //     고른 캡처는 칸에 작게, 아래 큰 칸([예시: 월간 캘린더 캡처 화면])에 크게 보인다.
   if (id === 'b3') {
     var slots = $$('section[aria-label="달력 캡처 업로드 슬롯"]')[0]
     var filledT = slots.children[0].cloneNode(true)
     var addT = $$('button', slots).filter(function (b) { return text(b) === '+ 추가' })[0].cloneNode(true)
+    slots.replaceChild(addT.cloneNode(true), slots.children[0]) // 12월 캡처 예시 빼기
+    var big = slots.nextElementSibling
+    var bigEmpty = big.innerHTML, bigCls = big.className
     var picker = document.createElement('input')
     picker.type = 'file'; picker.accept = 'image/*'; picker.style.display = 'none'
     document.body.appendChild(picker)
-    var target = null, n = 1
+    var target = null, shown = null
+    function show(f) {
+      shown = f
+      Array.prototype.forEach.call(slots.children, function (el) {
+        if (el.__url) { el.classList.toggle('border-primary', el === f); el.classList.toggle('border-border', el !== f) }
+      })
+      if (!f) { big.className = bigCls; big.innerHTML = bigEmpty; return }
+      big.className = 'w-full rounded-lg bg-surface-subtle border-[1.5px] border-border overflow-hidden flex items-center justify-center'
+      big.innerHTML = ''
+      var im = document.createElement('img')
+      im.src = f.__url; im.alt = '내 캘린더 캡처'
+      im.className = 'block w-full h-auto max-h-[420px] object-contain'
+      big.appendChild(im)
+    }
     function wire() {
       Array.prototype.forEach.call(slots.children, function (el) {
         if (el.__wired) return
         el.__wired = true
-        if (el.tagName === 'BUTTON') on(el, function () { target = el; picker.click() })
-        else on(el.querySelector('button'), function () { var a = addT.cloneNode(true); slots.replaceChild(a, el); wire() })
+        if (!el.__url) { on(el, function () { target = el; picker.click() }); return }
+        on(el, function (e) { if (!e.target.closest('button')) show(el) })
+        on(el.querySelector('button'), function () {
+          URL.revokeObjectURL(el.__url)
+          slots.replaceChild(addT.cloneNode(true), el)
+          if (shown === el) show($$(':scope > div', slots).filter(function (d) { return d.__url }).pop() || null)
+          wire()
+        })
       })
     }
     picker.addEventListener('change', function () {
-      if (!picker.files[0] || !target) return
+      var file = picker.files[0]
+      if (!file || !target) return
       var f = filledT.cloneNode(true)
-      n++
-      var cap = $$('span', f).filter(function (s) { return /캡처$/.test(text(s)) })[0]
-      if (cap) cap.textContent = '캡처 ' + n
-      f.querySelector('button').setAttribute('aria-label', '캡처 ' + n + ' 삭제')
+      f.__url = URL.createObjectURL(file)
+      f.classList.add('overflow-hidden')
+      f.classList.remove('p-gutter-sm')
+      // 칸 안 그림 아이콘·글자 대신 고른 캡처
+      $$(':scope > span', f).forEach(function (s) { s.remove() })
+      var th = document.createElement('img')
+      th.src = f.__url; th.alt = '캘린더 캡처'
+      th.className = 'absolute inset-0 w-full h-full object-cover'
+      f.insertBefore(th, f.firstChild)
+      var x = f.querySelector('button')
+      x.classList.add('z-10')
+      x.setAttribute('aria-label', '캡처 삭제')
       slots.replaceChild(f, target)
       picker.value = ''
       wire()
+      show(f)
     })
     wire()
   }
+
 
   // ---------- B2 이름 입력 + 같은 이름 확인 ----------
   // Stitch B2는 "이름 화면 + 중복 모달"이 한 장에 같이 그려져 있다.
