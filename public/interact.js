@@ -452,6 +452,13 @@
   // B3: 예시 캡처 없이 빈 칸 3개로 시작. "+ 추가"를 누르면 갤러리에서 캘린더 캡처를 골라 넣는다.
   //     고른 캡처는 칸에 작게, 아래 큰 칸([예시: 월간 캘린더 캡처 화면])에 크게 보인다.
   if (id === 'b3') {
+    // 안내 문구가 "읽/은"처럼 단어 중간에서 끊기지 않게, 문장 단위로 두 줄로 나눈다.
+    $$('p').forEach(function (p) {
+      if (text(p).indexOf('캡처는 분석 후 바로 지워.') === 0) {
+        p.style.wordBreak = 'keep-all'
+        p.innerHTML = '캡처는 분석 후 바로 지워.<br>읽은 일정 내용은 너만 볼 수 있어'
+      }
+    })
     var slots = $$('section[aria-label="달력 캡처 업로드 슬롯"]')[0]
     var filledT = slots.children[0].cloneNode(true)
     var addT = $$('button', slots).filter(function (b) { return text(b) === '+ 추가' })[0].cloneNode(true)
