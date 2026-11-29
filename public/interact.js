@@ -36,6 +36,15 @@
   }
   var primary = function (el) { return el.classList.contains('bg-primary') }
 
+  // 웹 푸시를 허용했는지 화면별로 기억한다 (이 탭 안에서만)
+  function flag(screen, v) {
+    var k = 'ieogallae:push:' + screen
+    try {
+      if (v === undefined) return sessionStorage.getItem(k) === '1'
+      if (v) sessionStorage.setItem(k, '1'); else sessionStorage.removeItem(k)
+    } catch (e) { return false }
+  }
+
   // 잠깐 글자를 바꿔 보여준다 (복사됐어 등)
   function flash(btn, msg) {
     var span = btn.querySelector('span:not(.material-symbols-outlined)') || btn
@@ -116,27 +125,67 @@
 
   // ---------- A3 마감 시각 토글 + 알림 ----------
   if (id === 'a3') {
+    // 마감 시각: 켜면 A1 인원 수와 같은 픽셀 −/+ 칸이 나온다 (30분 단위)
     var sw = $$('[role="switch"]')[0]
+    var swRow = sw.parentElement
+    var caption = swRow.nextElementSibling
+    var captionOff = caption.textContent
+    var PX_MINUS = '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="3" width="6" height="2" fill="#3B2A6B"></rect></svg>'
+    var PX_PLUS = '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="3" width="6" height="2" fill="#3B2A6B"></rect><rect x="3" y="1" width="2" height="6" fill="#3B2A6B"></rect></svg>'
+    var BTN = 'min-w-[44px] min-h-[44px] border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] flex items-center justify-center'
+    var timeBox = document.createElement('div')
+    timeBox.className = 'w-full rounded bg-surface border-[1.5px] border-border px-gutter-md py-gutter-sm flex items-center justify-between'
+    timeBox.innerHTML =
+      '<button type="button" aria-label="마감 시각 30분 앞으로" class="' + BTN + ' bg-surface-subtle">' + PX_MINUS + '</button>' +
+      '<span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums" aria-live="polite"></span>' +
+      '<button type="button" aria-label="마감 시각 30분 뒤로" class="' + BTN + ' bg-yellow">' + PX_PLUS + '</button>'
+    timeBox.style.display = 'none'
+    swRow.parentElement.insertBefore(timeBox, caption)
+    var mins = 18 * 60
+    var timeText = timeBox.querySelector('span')
+    function hhmm() { return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0') }
+    function showTime() { timeText.textContent = hhmm(); caption.textContent = '마감일 ' + hhmm() + '에 마감돼' }
+    var tb = timeBox.querySelectorAll('button')
+    on(tb[0], function () { mins = (mins + 1440 - 30) % 1440; showTime() })
+    on(tb[1], function () { mins = (mins + 30) % 1440; showTime() })
     on(sw, function () {
       var v = sw.getAttribute('aria-checked') !== 'true'
       sw.setAttribute('aria-checked', String(v))
       sw.classList.toggle('bg-border', !v); sw.classList.toggle('bg-primary', v)
       sw.classList.toggle('justify-start', !v); sw.classList.toggle('justify-end', v)
+      timeBox.style.display = v ? '' : 'none'
+      if (v) showTime(); else caption.textContent = captionOff
     })
+
+    // 알림: 이메일 / 웹 푸시 (둘 다 켤 수 있다)
     var mail = byText('이메일로 받기'), push = byText('웹 푸시로 받기')
     var mailInput = $$('input[type="email"]')[0]
     var mailBox = mailInput && mailInput.closest('label')
     var onLook = mail.className, onSpan = mail.firstElementChild.className
     var offLook = push.className, offSpan = push.firstElementChild.className
-    var mailOn = true
+    var mailOn = true, pushOn = false
+    function setLook(b, v) {
+      b.className = v ? onLook : offLook
+      b.firstElementChild.className = v ? onSpan : offSpan
+    }
     on(mail, function () {
       mailOn = !mailOn
-      mail.className = mailOn ? onLook : offLook
-      mail.firstElementChild.className = mailOn ? onSpan : offSpan
+      setLook(mail, mailOn)
       if (mailBox) mailBox.style.display = mailOn ? '' : 'none'
     })
+    // 웹 푸시는 안내(B5-T)에서 "알림 허용했어"를 누르고 돌아오면 켜진다
+    on(push, function () {
+      if (pushOn) { pushOn = false; setLook(push, false); flag('a3', false) }
+      else location.href = '/b5-t'
+    })
+    function syncPush() {
+      pushOn = flag('a3')
+      setLook(push, pushOn)
+    }
+    syncPush()
+    window.addEventListener('pageshow', syncPush)
     // 알림을 하나도 안 골랐으면 경고 모달(A3-M)로
-    on(byText('초대장 꾸미기'), function () { location.href = mailOn ? '/a3-c' : '/a3-m' })
+    on(byText('초대장 꾸미기'), function () { location.href = mailOn || pushOn ? '/a3-c' : '/a3-m' })
   }
 
   // ---------- A3-C 처음으로 + 테이프 ----------
@@ -236,12 +285,20 @@
   // ---------- B5-N 이메일/웹 푸시 ----------
   if (id === 'b5-n') {
     var bm = byText('이메일로 알려줘'), bp = byText('웹 푸시로 알려줘')
-    on(bm, function () { if (!primary(bm)) swapLook(bp, bm) })
-    on(bp, function () { location.href = '/b5-t' })
+    on(bm, function () { if (!primary(bm)) { swapLook(bp, bm); flag('b5-n', false) } })
+    // 웹 푸시는 안내(B5-T)에서 "알림 허용했어"를 누르고 돌아오면 선택된다
+    on(bp, function () { if (!primary(bp)) location.href = '/b5-t' })
+    function syncPushN() { if (flag('b5-n') && !primary(bp)) swapLook(bm, bp) }
+    syncPushN()
+    window.addEventListener('pageshow', syncPushN)
   }
 
   // ---------- B5-T iOS / Android ----------
   if (id === 'b5-t') {
+    // 어디서 왔는지(A3, B5-N) 기억해 두고, 돌아가면 그 화면에서 웹 푸시가 선택돼 있게
+    var from = ''
+    try { from = new URL(document.referrer).pathname.replace(/^\//, '').replace(/\.html$/, '') } catch (e) {}
+    on(byText('알림 허용했어'), function () { if (from === 'a3' || from === 'b5-n') flag(from, true) })
     var tabs = $$('[role="tab"]')
     var steps = $$('p').filter(function (p) { return /→|알림 허용/.test(text(p)) && !p.children.length })
     var IOS = steps.map(function (p) { return p.textContent })
