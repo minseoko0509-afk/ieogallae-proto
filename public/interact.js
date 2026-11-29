@@ -659,6 +659,8 @@
   // ---------- D1 캘린더 추가 ----------
   if (id === 'd1') {
     var TITLE = IG.get('title'), S = '20261220T180000', E = '20261220T210000'
+    // C2·C3에서 고른 날짜
+    if (window.RES && RES.top) { var f = RES.final(), ymd = f.y + String(f.m).padStart(2, '0') + String(f.d).padStart(2, '0'); S = ymd + 'T180000'; E = ymd + 'T210000' }
     on(byText('구글 캘린더에 추가'), function () {
       window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) +
         '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
