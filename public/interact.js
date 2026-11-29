@@ -682,6 +682,15 @@
         try { localStorage.removeItem('ieogallae:time-edit') } catch (e2) {}
       })
     }
+    // B5 응답 없이 Stitch 예시 날짜로 볼 때도 고른 날짜를 D1에 넘긴다
+    if (!(window.RES && RES.top)) {
+      $$('input[name="c3-date"]').forEach(function (rd) {
+        rd.addEventListener('change', function () {
+          var m = text(rd.closest('label') || rd.parentElement).match(/(\d+)월 (\d+)일/)
+          if (rd.checked && m) try { localStorage.setItem('ieogallae:final-sample', m[1] + '-' + m[2]) } catch (e) {}
+        })
+      })
+    }
     // 경고 모달: 화면에서는 빼 두고, 확정하기를 눌렀을 때 답 안 한 사람이 있으면 띄운다
     var modal = $$('section[aria-label="미응답자 경고 모달 변형"]')[0]
     var nPeople = 6
@@ -722,21 +731,43 @@
     var TITLE = IG.get('title')
     var tm = (MEET || '18:00').split(':'), t0 = +tm[0], t1 = t0 + 3
     var hms = function (h, m) { return 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00' }
-    var ymd = '20261220'
     // C2·C3에서 고른 날짜
-    if (window.RES && RES.top) { var f = RES.final(); ymd = f.y + String(f.m).padStart(2, '0') + String(f.d).padStart(2, '0') }
+    var fy = 2026, fm = 12, fd = 20
+    if (window.RES && RES.top) { var f = RES.final(); fy = f.y; fm = f.m; fd = f.d }
+    else {
+      var fs = null
+      try { fs = localStorage.getItem('ieogallae:final-sample') } catch (e) {}
+      if (fs) {
+        fm = +fs.split('-')[0]; fd = +fs.split('-')[1]
+        var lbl = fm + '월 ' + fd + '일 (' + '일월화수목금토'[new Date(fy, fm - 1, fd).getDay()] + ')'
+        if (lbl !== '12월 20일 (일)') retext(/12월 20일 \(일\)/, lbl)
+      }
+    }
+    var ymd = fy + String(fm).padStart(2, '0') + String(fd).padStart(2, '0')
     var S = ymd + hms(t0, +tm[1]), E = ymd + (t1 > 23 ? hms(23, 59) : hms(t1, +tm[1]))
+    // .ics는 시간대 정의 없이도 어느 폰에서나 맞게 UTC로 적는다
+    var utc = function (h, m) { var d = new Date(Date.UTC(fy, fm - 1, fd, h - 9, m)); return d.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z' }
+    var US = utc(t0, +tm[1]), UE = t1 > 23 ? utc(23, 59) : utc(t1, +tm[1])
     on(byText('구글 캘린더에 추가'), function () {
       window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) +
         '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
     })
     on(byText('폰 캘린더 (.ics)'), function () {
-      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ieogallae//KO', 'BEGIN:VEVENT',
-        'UID:ieogallae-demo@ieogallae', 'DTSTAMP:20261129T000000Z',
-        'DTSTART;TZID=Asia/Seoul:' + S, 'DTEND;TZID=Asia/Seoul:' + E,
-        'SUMMARY:' + TITLE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+      var now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ieogallae//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+        'UID:ieogallae-' + ymd + '-' + Date.now() + '@ieogallae', 'DTSTAMP:' + now,
+        'DTSTART:' + US, 'DTEND:' + UE,
+        'SUMMARY:' + TITLE.replace(/([,;\\])/g, '\\$1'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+      var ua = navigator.userAgent || ''
+      var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      if (iOS) {
+        // iOS Safari는 text/calendar 주소(api/ics.js)를 열면 바로 '캘린더에 추가' 창을 띄운다
+        location.href = '/api/ics?title=' + encodeURIComponent(TITLE) + '&start=' + US + '&end=' + UE
+        return
+      }
+      // 안드로이드·PC: 파일로 받으면 캘린더 앱으로 열린다
       var a = document.createElement('a')
-      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
       a.download = 'ieogallae.ics'
       document.body.appendChild(a); a.click(); a.remove()
     })
