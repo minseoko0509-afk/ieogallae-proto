@@ -15,8 +15,8 @@
     'b1-l': [['제출', 'b6'], ['이 중에 되는 날이 없어요', 'b3']],
     'b2': [], // 이름 입력·중복 확인은 interact.js
     'b3': [['분석하기', 'b4'], ['캘린더 안 써요', 'b5-m']],
-    'b4': [['11월', 'b5'], ['12월', 'b5'], ['1월', 'b5']],
-    'b5': [['시간 입력 필요', 'b5-s'], ['알림 설정', 'b5-n'], ['이대로 등록하기', 'b6']],
+    'b4': [], // 캡처 읽기·달 고르기는 calscreens.js
+    'b5': [['알림 설정', 'b5-n'], ['이대로 등록하기', 'b6']], // 날짜를 누르면 뜨는 시트는 calscreens.js
     'b5-m': [['제출', 'b6']],
     'b5-n': [['완료', 'b6'], ['웹 푸시로 설정하기', 'b5-t']],
     'b5-s': [['저장', 'b5']],
@@ -61,13 +61,6 @@
       el.addEventListener('click', function (e) { e.preventDefault(); go(to) })
     })
   })
-
-  // B5 달력 날짜를 누르면 그날 시트로
-  if (id === 'b5') {
-    clickables.forEach(function (el) {
-      if (/^\d{1,2}$/.test(text(el))) el.addEventListener('click', function () { go('b5-s') })
-    })
-  }
 
   if (TAP[id]) {
     document.body.style.cursor = 'pointer'

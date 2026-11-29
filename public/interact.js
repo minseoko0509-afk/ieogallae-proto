@@ -306,6 +306,12 @@
     picker.type = 'file'; picker.accept = 'image/*'; picker.style.display = 'none'
     document.body.appendChild(picker)
     var target = null, shown = null
+    // 고른 캡처는 B4에서 읽을 수 있게 브라우저 안에 보관 (처음 들어오면 비운다)
+    function keep() {
+      var files = Array.prototype.map.call(slots.children, function (el) { return el.__file }).filter(Boolean)
+      if (window.CalRead) CalRead.saveCaps(files).catch(function () {})
+    }
+    keep()
     function show(f) {
       shown = f
       Array.prototype.forEach.call(slots.children, function (el) {
@@ -328,6 +334,7 @@
         on(el.querySelector('button'), function () {
           URL.revokeObjectURL(el.__url)
           slots.replaceChild(addT.cloneNode(true), el)
+          keep()
           if (shown === el) show($$(':scope > div', slots).filter(function (d) { return d.__url }).pop() || null)
           wire()
         })
@@ -338,6 +345,7 @@
       if (!file || !target) return
       var f = filledT.cloneNode(true)
       f.__url = URL.createObjectURL(file)
+      f.__file = file
       f.classList.add('overflow-hidden')
       f.classList.remove('p-gutter-sm')
       // 칸 안 그림 아이콘·글자 대신 고른 캡처
@@ -353,6 +361,7 @@
       picker.value = ''
       wire()
       show(f)
+      keep()
     })
     wire()
   }

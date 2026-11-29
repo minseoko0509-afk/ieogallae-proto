@@ -45,6 +45,18 @@ rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 cpSync('public', OUT, { recursive: true })
 
+// 캘린더 캡처 글자 읽기(OCR): tesseract.js를 사이트 안에 같이 올린다 (외부 CDN 없이)
+const OCR = `${OUT}/ocr`
+mkdirSync(`${OCR}/core`, { recursive: true })
+mkdirSync(`${OCR}/lang`, { recursive: true })
+for (const f of ['tesseract.min.js', 'worker.min.js']) cpSync(`node_modules/tesseract.js/dist/${f}`, `${OCR}/${f}`)
+for (const f of readdirSync('node_modules/tesseract.js-core')) {
+  if (/\.wasm\.js$/.test(f)) cpSync(`node_modules/tesseract.js-core/${f}`, `${OCR}/core/${f}`)
+}
+for (const l of ['kor', 'eng']) {
+  cpSync(`node_modules/@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`, `${OCR}/lang/${l}.traineddata.gz`)
+}
+
 const list = []
 for (const dir of readdirSync(SRC)) {
   const file = `${SRC}/${dir}/code.html`
@@ -59,7 +71,7 @@ for (const dir of readdirSync(SRC)) {
     .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
       `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', '<script src="/people.js"></script>\n<script src="/interact.js"></script>\n<script src="/decorate.js"></script>\n<script src="/nav.js"></script>\n</body>')
+    .replace('</body>', '<script src="/people.js"></script>\n<script src="/calread.js"></script>\n<script src="/calscreens.js"></script>\n<script src="/interact.js"></script>\n<script src="/decorate.js"></script>\n<script src="/nav.js"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }
