@@ -113,7 +113,8 @@ window.CalRead = (function () {
         var n = /^(\d{1,2})$/.exec(ws[k][0])
         if (n && +n[1] >= 1 && +n[1] <= 12) {
           var h = ws[k][4] - ws[k][2]
-          var nx = ws.filter(function (o) { return /^월/.test(o[0]) && Math.abs(o[2] - ws[k][2]) < h && o[1] >= ws[k][3] - 2 && o[1] - ws[k][3] < h * 1.5 })[0]
+          // tesseract는 "12" 상자를 "월" 글자까지 겹쳐 잡기도 한다 → "월"이 숫자 시작보다 오른쪽이고 바로 붙어 있으면 된다
+          var nx = ws.filter(function (o) { return /^월/.test(o[0]) && Math.abs((o[2] + o[4]) / 2 - (ws[k][2] + ws[k][4]) / 2) < h && o[1] > ws[k][1] && o[1] - ws[k][3] < h * 1.5 })[0]
           if (nx) return +n[1]
         }
         var en = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.exec(ws[k][0])
