@@ -817,8 +817,7 @@
       if (box) box.style.maxWidth = '358px'
       var h2 = modal.querySelector('h2')
       if (h2 && missing.length) {
-        var who = missing.join(', '), last = who.charCodeAt(who.length - 1) - 0xac00
-        h2.textContent = '아직 ' + who + (last >= 0 && last < 11172 && last % 28 ? '이' : '가') + ' 답 안 했어. 그래도 확정할까?'
+        h2.textContent = '아직 ' + missing.length + '명이 답장 안 했어. 그래도 확정할까?'
       }
       document.body.appendChild(modal)
       modal.addEventListener('click', function (e) { if (e.target === modal) { modal.style.display = 'none'; document.body.style.overflow = '' } })
