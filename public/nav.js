@@ -73,6 +73,17 @@
     })
   }
 
+  // 화면 이름 표시(S0, L0, A1 … D2, OG-1 등)는 숨긴다.
+  // 양끝 정렬 줄에 있는 표시는 자리를 남겨 두어(visibility) 로고 위치가 그대로 있게 한다.
+  Array.prototype.slice.call(document.querySelectorAll('span')).forEach(function (s) {
+    if (s.children.length || !/border-border/.test(s.className)) return
+    var t = text(s)
+    if (!/^(S0|L0|OG-\d|[A-D]\d(-[A-Z])?)$/.test(t) && t !== 'C3 경고 모달') return
+    var p = s.parentElement
+    if (p && /justify-between/.test(p.className)) s.style.visibility = 'hidden'
+    else s.style.display = 'none'
+  })
+
   if (TAP[id]) {
     document.body.style.cursor = 'pointer'
     document.addEventListener('click', function () { go(TAP[id]) })
