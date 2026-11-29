@@ -30,8 +30,8 @@
     'd1': [['공유하기', 'd2'], ['확정 수정', 'c3'], ['확정 취소', 'c2']],
     'd2': [['카톡 공유', 'd1'], ['링크 복사', 'd1']],
   }
-  // 버튼이 없는 화면은 잠깐 보여주고 넘어간다
-  var AUTO = { 's0': ['l0', 1600] }
+  // 버튼이 없는 화면은 아무 데나 누르면 넘어간다
+  var TAP = { 's0': 'l0' }
 
   var id = document.body.getAttribute('data-screen')
   function go(to) {
@@ -69,8 +69,8 @@
     })
   }
 
-  if (AUTO[id]) {
-    var t = setTimeout(function () { go(AUTO[id][0]) }, AUTO[id][1])
-    document.addEventListener('click', function () { clearTimeout(t); go(AUTO[id][0]) })
+  if (TAP[id]) {
+    document.body.style.cursor = 'pointer'
+    document.addEventListener('click', function () { go(TAP[id]) })
   }
 })()
