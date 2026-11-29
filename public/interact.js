@@ -85,11 +85,16 @@
   if (id === 'a1') {
     var num = $$('span.tabular-nums').filter(function (s) { return /^\d+$/.test(text(s)) })[0]
     var info = $$('p, span').filter(function (s) { return /명 중 \d+명\(70%\)/.test(text(s)) && !s.children.length })[0]
+    // 정한 인원 수는 저장해서 뒤 화면(people.js)에 반영한다
     var set = function (n) {
       n = Math.max(2, Math.min(15, n))
       num.textContent = n
       if (info) info.textContent = n + '명 중 ' + Math.ceil(n * 0.7) + '명(70%)이 답하면 결과가 나와'
+      try { localStorage.setItem('ieogallae:n', String(n)) } catch (e) {}
     }
+    var saved = 6
+    try { saved = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+    if (saved !== 6) set(saved)
     on($$('[aria-label="인원 수 줄이기"]')[0], function () { set(+num.textContent - 1) })
     on($$('[aria-label="인원 수 늘리기"]')[0], function () { set(+num.textContent + 1) })
   }
@@ -214,21 +219,26 @@
 
   // A3-C 초대장 꾸미기는 decorate.js
 
+  // A3-C에서 꾸민 초대장이 있으면 그림 자리에 그대로 넣는다 (A4 카드, B1 초대 화면)
+  function placeInvite(box, cls) {
+    var invite = null
+    try { invite = localStorage.getItem('ieogallae:invite') } catch (e) {}
+    if (!invite || !box) return
+    box.className = cls
+    box.innerHTML = ''
+    var pic = document.createElement('img')
+    pic.src = invite
+    pic.alt = '꾸민 초대장'
+    pic.className = 'block w-full h-auto'
+    box.appendChild(pic)
+  }
+  if (id === 'b1') placeInvite($$('main > div.h-\\[168px\\]')[0],
+    'relative w-full rounded-lg bg-yellow border-[1.5px] border-border overflow-hidden')
+
   // ---------- A4 링크 복사 ----------
   if (id === 'a4') {
-    // A3-C에서 꾸민 초대장이 있으면 카드 그림 자리에 그대로 넣는다
-    var invite = null
-    try { invite = sessionStorage.getItem('ieogallae:invite') } catch (e) {}
-    var art = $$('article div.h-\\[144px\\]')[0]
-    if (invite && art) {
-      art.className = 'relative w-full bg-yellow border-b-[1.5px] border-border overflow-hidden'
-      art.innerHTML = ''
-      var pic = document.createElement('img')
-      pic.src = invite
-      pic.alt = '내가 꾸민 초대장'
-      pic.className = 'block w-full h-auto'
-      art.appendChild(pic)
-    }
+    placeInvite($$('article div.h-\\[144px\\]')[0],
+      'relative w-full bg-yellow border-b-[1.5px] border-border overflow-hidden')
     on(byText('링크 복사'), function () { copy(SHARE_URL, this) })
     on(byText('복사'), function () { copy('https://' + $$('input[aria-label="관리 링크 주소"]')[0].value, this) })
   }

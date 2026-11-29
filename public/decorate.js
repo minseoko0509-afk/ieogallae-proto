@@ -332,9 +332,9 @@
   async function finish() {
     try {
       var url = await renderInvite()
-      sessionStorage.setItem('ieogallae:invite', url)
+      localStorage.setItem('ieogallae:invite', url)
     } catch (e) {
-      try { sessionStorage.removeItem('ieogallae:invite') } catch (e2) {}
+      try { localStorage.removeItem('ieogallae:invite') } catch (e2) {}
     }
     location.href = '/a4'
   }
