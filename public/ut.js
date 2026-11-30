@@ -126,6 +126,8 @@ window.UT = (function () {
   function show(html) {
     closeOv()
     ov = el('<div class="ut-ov" data-ut="1"><div class="ut-card">' + html + '</div></div>')
+    // UT 카드를 누른 것이 뒤 화면(아무 데나 누르면 넘어가는 화면)으로 전달되지 않게
+    ov.addEventListener('click', function (e) { e.stopPropagation() })
     document.body.appendChild(ov)
     return ov
   }
@@ -152,7 +154,8 @@ window.UT = (function () {
     if (document.querySelector('.ut-tab')) return
     var b = el('<button type="button" class="ut-tab" data-ut="1">' + task().id + ' 지시</button>')
     document.body.appendChild(b)
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation()
       var T = task()
       var o = show('<span class="ut-tag">' + T.id + ' · ' + esc(T.name) + '</span>' +
         '<p style="margin-top:12px">' + esc(T.text) + '</p>' +
@@ -259,6 +262,10 @@ window.UT = (function () {
 
   // ---------- 시작 ----------
   function boot() {
+    // UT에서는 A4 "내 일정도 넣기"를 막는다 (모양은 그대로, 눌러도 반응 없음)
+    if (id === 'a4') [].forEach.call(document.querySelectorAll('button'), function (b) {
+      if ((b.innerText || '').replace(/\s+/g, ' ').trim() === '내 일정도 넣기') { b.style.pointerEvents = 'none'; b.tabIndex = -1 }
+    })
     if (S.phase === 'intro') return intro()
     if (S.phase === 'seq') return seq()
     if (S.phase !== 'run') return
