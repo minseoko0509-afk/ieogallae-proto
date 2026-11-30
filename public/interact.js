@@ -1108,12 +1108,7 @@
     var loadImg = function (src) {
       return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im) }; im.onerror = function () { ok(null) }; im.src = src })
     }
-    var logoP = fetch('/og-2').then(function (r) { return r.text() }).then(function (h) {
-      var svg = new DOMParser().parseFromString(h, 'text/html').querySelector('svg[aria-label="이어갈래?"]')
-      if (!svg) return null
-      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-      return loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML))
-    }).catch(function () { return null })
+    var logoP = loadImg('/asset/logo.webp')
     var FONT = '"Noto Sans KR", sans-serif'
     var fontsP = document.fonts ? Promise.all(['700 64px', '500 26px', '700 32px', '500 22px'].map(function (f) {
       return document.fonts.load(f + ' "Noto Sans KR"', '가1')
@@ -1124,7 +1119,7 @@
       var g = cv.getContext('2d')
       g.fillStyle = '#F4EEFF'; g.fillRect(0, 0, W, H)
       g.strokeStyle = '#3B2A6B'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, W - 3, H - 3)
-      if (got[2]) g.drawImage(got[2], W - P - 160, P, 160, 40)
+      if (got[2]) g.drawImage(got[2], W - P - 160, P, 160, 160 * got[2].naturalHeight / got[2].naturalWidth)
       g.fillStyle = '#3B2A6B'; g.textBaseline = 'middle'
       // 가운데 글자
       var date = FINAL_LABEL, time = MEET || '18:00'

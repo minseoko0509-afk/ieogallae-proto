@@ -83,7 +83,7 @@
 
   // 위쪽 로고(이어갈래?)를 누르면 어느 화면에서든 스플래시(S0)로
   if (!/^og-/.test(id)) {
-    var logos = Array.prototype.slice.call(document.querySelectorAll('svg[aria-label="이어갈래?"]'))
+    var logos = Array.prototype.slice.call(document.querySelectorAll('svg[aria-label="이어갈래?"], img[alt="이어갈래?"]'))
       .concat(Array.prototype.slice.call(document.querySelectorAll('span')).filter(function (s) { return text(s) === '이어갈래?' && !s.children.length }))
     logos.forEach(function (el) {
       el.style.cursor = 'pointer'
