@@ -2,6 +2,14 @@
 // 각 화면에서 [버튼 글자(또는 CSS 선택자), 갈 화면] 순서로 적는다.
 // 갈 화면이 'back'이면 이전 화면으로 돌아간다.
 (function () {
+  // 주최자가 A4에서 "내 일정도 넣기"로 들어온 경우: B5까지 넣고 등록하면 B6 대신 A4로 돌아간다.
+  //   sessionStorage ieogallae:host-cal = 'go'(넣는 중) / 'done'(넣고 돌아옴 → A4에서 버튼 숨김)
+  var HC = null
+  try { HC = sessionStorage.getItem('ieogallae:host-cal') } catch (e) {}
+  var setHC = function (v) { try { v ? sessionStorage.setItem('ieogallae:host-cal', v) : sessionStorage.removeItem('ieogallae:host-cal') } catch (e) {} HC = v }
+  var curId = document.body.getAttribute('data-screen')
+  if (['s0', 'l0', 'a0', 'a1', 'b0', 'b0-k', 'b1'].indexOf(curId) >= 0) setHC(null) // 새로 만들기·참여자 흐름에서는 원래대로
+  var AFTER = HC === 'go' ? 'a4' : 'b6'
   var LINKS = {
     's0': [],
     'l0': [['약속 만들기', 'a0']],
@@ -16,9 +24,9 @@
     'b2': [], // 이름 입력·중복 확인은 interact.js
     'b3': [['분석하기', 'b4'], ['캘린더 안 써요', 'b5-m']],
     'b4': [], // 캡처 읽기·달 고르기는 calscreens.js
-    'b5': [['알림 설정', 'b5-n'], ['이대로 등록하기', 'b6']], // 날짜를 누르면 뜨는 시트는 calscreens.js
-    'b5-m': [['제출', 'b6']],
-    'b5-n': [['완료', 'b6'], ['웹 푸시로 설정하기', 'b5-t']],
+    'b5': [['알림 설정', 'b5-n'], ['이대로 등록하기', AFTER]], // 날짜를 누르면 뜨는 시트는 calscreens.js
+    'b5-m': [['제출', AFTER]],
+    'b5-n': [['완료', AFTER], ['웹 푸시로 설정하기', 'b5-t']],
     'b5-s': [['저장', 'b5']],
     'b5-t': [['알림 허용했어', 'back'], ['이메일로도 받을래', 'b5-n']],
     'b6': [['현황 보기', 'c1']],
@@ -47,6 +55,16 @@
   clickables.forEach(function (el) {
     if (text(el) === 'arrow_back') el.addEventListener('click', function () { history.back() })
   })
+
+  if (id === 'a4') {
+    var mine = clickables.filter(function (el) { return text(el) === '내 일정도 넣기' })
+    if (HC === 'done') mine.forEach(function (el) { el.style.display = 'none' })
+    else mine.forEach(function (el) { el.addEventListener('click', function () { setHC('go') }) })
+  }
+  if (HC === 'go' && AFTER === 'a4') {
+    clickables.filter(function (el) { var t = text(el); return (id === 'b5' && t === '이대로 등록하기') || (id === 'b5-m' && t === '제출') || (id === 'b5-n' && t === '완료') })
+      .forEach(function (el) { el.addEventListener('click', function () { setHC('done') }) })
+  }
 
   ;(LINKS[id] || []).forEach(function (pair) {
     var key = pair[0], to = pair[1], targets
