@@ -644,16 +644,120 @@
       b.setAttribute('aria-label', b.getAttribute('aria-label').split(' ').slice(0, -1).join(' ') + ' ' + st)
     }
     days.forEach(function (b) { if (!/ 가능$/.test(b.getAttribute('aria-label'))) paint(b, '가능') })
+    // 부분 가능(△): B5의 노란 칸·세모 모양 그대로
+    sample['부분'] = {
+      cls: 'h-11 rounded-xl bg-yellow border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5',
+      html: '<span class="font-caption text-caption-sm leading-none tabular-nums text-on-yellow">0</span>' +
+        '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.6L13.4 12.4H2.6L8 2.6Z" fill="#FFFFFF" stroke="#3B2A6B" stroke-width="2.2" stroke-linejoin="round"></path></svg>',
+      num: '0',
+    }
+    var stOf = function (b) { return b.getAttribute('aria-label').split(' ').pop() }
+    // 탭: 가능 ↔ 불가 / 길게 누르기: 부분 가능(△) + 되는 시간 시트(B5-S 모양). △ 칸을 탭하면 시트를 다시 연다.
+    var mSheet = null
+    function openTime(b) {
+      var ready = mSheet ? Promise.resolve(mSheet) : fetch('/b5-s').then(function (r) { return r.text() }).then(function (h) { return (mSheet = buildTimeSheet(h)) })
+      ready.then(function (S) { S.open(b) })
+    }
+    function buildTimeSheet(html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html')
+      var ov = document.importNode(doc.querySelector('div.absolute.inset-0'), true)
+      ov.classList.remove('absolute'); ov.classList.add('fixed', 'z-50', 'max-w-[390px]', 'mx-auto')
+      ov.firstElementChild.style.visibility = 'hidden' // B5-S 라벨
+      var sec = ov.querySelector('section')
+      sec.classList.add('max-h-[88vh]', 'overflow-y-auto')
+      var art = sec.querySelector('article'); if (art) art.remove() // 캡처가 없으니 '읽힌 일정'은 빼기
+      var h2 = sec.querySelector('h2')
+      // 고르기: 돼요 / 시간 맞으면 돼요 / 안 돼요
+      var labels = $$('[role="radiogroup"] label', sec)
+      var look = {
+        on: { l: labels[1].className, s: labels[1].querySelector('span').className, i: labels[1].querySelector('input').className },
+        off: { l: labels[0].className, s: labels[0].querySelector('span').className, i: labels[0].querySelector('input').className },
+      }
+      var KEYS = ['가능', '부분', '불가'], cur = '부분'
+      var sel = sec.querySelector('select'), timeBox = sel.closest('label')
+      function setSt(k) {
+        cur = k
+        labels.forEach(function (L, i) {
+          var o = KEYS[i] === k ? look.on : look.off
+          L.className = o.l; L.querySelector('span').className = o.s
+          var inp = L.querySelector('input'); inp.className = o.i; inp.checked = KEYS[i] === k
+        })
+        timeBox.style.display = k === '부분' ? '' : 'none'
+      }
+      labels.forEach(function (L, i) { L.querySelector('input').addEventListener('change', function () { setSt(KEYS[i]) }) })
+      // 되는 시간: ~부터 ~까지 (30분 단위)
+      var hm = function (h) { return String(Math.floor(h)).padStart(2, '0') + ':' + (h % 1 ? '30' : '00') }
+      function hours(a, z) {
+        var x = sel.cloneNode(false)
+        x.className = sel.className.replace('w-full', 'flex-1 min-w-0')
+        for (var h = a; h <= z; h += 0.5) { var o = document.createElement('option'); o.value = h; o.textContent = hm(h); x.appendChild(o) }
+        return x
+      }
+      var from = hours(0, 23.5), to = hours(0.5, 24)
+      from.setAttribute('aria-label', '되는 시간 시작'); to.setAttribute('aria-label', '되는 시간 끝')
+      function word(t) { var w = document.createElement('span'); w.className = 'font-body text-body-md text-on-surface shrink-0'; w.textContent = t; return w }
+      var row = document.createElement('div')
+      row.className = 'flex items-center gap-gutter-sm'
+      row.appendChild(from); row.appendChild(word('부터')); row.appendChild(to); row.appendChild(word('까지'))
+      sel.replaceWith(row)
+      from.addEventListener('change', function () { if (+to.value <= +from.value) to.value = Math.min(24, +from.value + 1) })
+      to.addEventListener('change', function () { if (+to.value <= +from.value) from.value = Math.max(0, +to.value - 1) })
+      var target = null
+      function close() { ov.style.display = 'none'; document.body.style.overflow = '' }
+      $$('button', sec).filter(function (x) { return text(x) === '저장' })[0].addEventListener('click', function () {
+        if (cur === '부분') { target.dataset.from = from.value; target.dataset.to = to.value }
+        setDay(target, cur); close()
+      })
+      ov.addEventListener('click', function (e) { if (!sec.contains(e.target)) close() })
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close() })
+      ov.style.display = 'none'
+      document.body.appendChild(ov)
+      return {
+        open: function (b) {
+          target = b
+          var d = +text(b)
+          h2.textContent = '12월 ' + d + '일 (' + '일월화수목금토'[new Date(2026, 11, d).getDay()] + ')'
+          var lunch = window.IG && IG.get('slot') === '점심'
+          from.value = b.dataset.from || (lunch ? 11 : 18)
+          to.value = b.dataset.to || (lunch ? 15 : 22)
+          setSt('부분')
+          ov.style.display = ''
+          document.body.style.overflow = 'hidden'
+        },
+      }
+    }
+    function setDay(b, st) {
+      var parts = b.getAttribute('aria-label').split(' ')
+      parts.pop()
+      var s = sample[st]
+      if (!s) return
+      var d = text(b)
+      b.className = s.cls
+      b.innerHTML = s.html.replace('>' + s.num + '<', '>' + d + '<')
+      b.setAttribute('aria-label', parts.join(' ') + ' ' + st)
+    }
     days.forEach(function (b) {
-      on(b, function () {
-        var parts = b.getAttribute('aria-label').split(' ')
-        var next = parts.pop() === '가능' ? '불가' : '가능'
-        var s = sample[next]
-        if (!s) return
-        var d = text(b)
-        b.className = s.cls
-        b.innerHTML = s.html.replace('>' + s.num + '<', '>' + d + '<')
-        b.setAttribute('aria-label', parts.join(' ') + ' ' + next)
+      b.style.webkitTouchCallout = 'none'; b.style.userSelect = 'none'; b.style.webkitUserSelect = 'none'
+      var timer = null, fired = false, sx = 0, sy = 0
+      var stop = function () { clearTimeout(timer); timer = null }
+      b.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return
+        fired = false; sx = e.clientX; sy = e.clientY
+        stop()
+        timer = setTimeout(function () {
+          timer = null; fired = true
+          if (navigator.vibrate) try { navigator.vibrate(15) } catch (x) {}
+          setDay(b, '부분'); openTime(b)
+        }, 450)
+      })
+      b.addEventListener('pointermove', function (e) { if (timer && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12) stop() })
+      ;['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { b.addEventListener(ev, stop) })
+      b.addEventListener('contextmenu', function (e) { e.preventDefault() })
+      on(b, function (e) {
+        if (fired) { fired = false; e.preventDefault(); return }
+        var st = stOf(b)
+        if (st === '부분') openTime(b)
+        else setDay(b, st === '가능' ? '불가' : '가능')
       })
     })
   }
