@@ -1,7 +1,9 @@
 // 캘린더 캡처 읽기 (B3 → B4 → B5)
-// - B3에서 고른 캡처는 브라우저 안(IndexedDB)에만 저장한다. 서버로 보내지 않는다.
-// - B4에서 tesseract.js(사이트 안 /ocr/)로 글자와 위치를 읽는다.
+// - B3에서 고른 캡처는 브라우저 안(IndexedDB)에만 잠깐 둔다. 서버로 보내지 않는다.
+// - B4에서 tesseract.js(사이트 안 /ocr/)로 글자와 위치를 읽고, 다 읽으면 IndexedDB 캡처는 지운다.
+//   B5 원본 비교에 쓸 작게 줄인 사본만 이 탭의 sessionStorage에 둔다 (탭을 닫으면 사라진다).
 // - B5에서 고른 달에 맞춰 날짜 칸을 찾고, 칸 안에 글자가 있으면 그날은 일정 있음.
+//   날짜 칸 위치가 확실하면(align) 캡처의 그 날짜 칸을 B5 같은 날짜 칸 배경으로 쓴다.
 window.CalRead = (function () {
   // ---------- 캡처 보관 (IndexedDB) ----------
   function db() {
@@ -23,6 +25,27 @@ window.CalRead = (function () {
     })
   }
   function saveCaps(files) { return put({ id: Date.now() + ':' + files.length, files: files }) }
+  // 분석이 끝나면 원본 파일은 지우고 id만 남긴다 (B4로 돌아와도 다시 읽지 않게)
+  function clearCaps(id) { return put({ id: id, files: [], done: true }).catch(function () {}) }
+  // B5 원본 비교용 사본 (sessionStorage에만 둔다)
+  // 작은 일정 글자가 뭉개지지 않게 원래 해상도(가로 1440px까지) PNG로 둔다.
+  // PNG가 너무 크면 고화질 JPEG, 저장 공간이 모자라면(small) 가로 900px JPEG로 한 번 더.
+  function snapshot(files, small) {
+    return Promise.all((files || []).map(function (f) {
+      return createImageBitmap(f).then(function (bm) {
+        var k = Math.min(1, (small ? 900 : 1440) / bm.width)
+        var c = document.createElement('canvas')
+        c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k)
+        var g = c.getContext('2d')
+        g.imageSmoothingQuality = 'high'
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
+        g.drawImage(bm, 0, 0, c.width, c.height)
+        if (small) return c.toDataURL('image/jpeg', 0.85)
+        var png = c.toDataURL('image/png')
+        return png.length < 1500000 ? png : c.toDataURL('image/jpeg', 0.94)
+      }).catch(function () { return null })
+    }))
+  }
   function loadCaps() {
     return db().then(function (d) {
       return new Promise(function (ok) {
@@ -102,23 +125,38 @@ window.CalRead = (function () {
     })
   }
 
-  // 캡처 글자에서 "12월" 같은 달 찾기
+  // 캡처 글자에서 "12월" 같은 달 찾기 (여러 장이면 처음 찾은 달)
   function guessMonth(pages) {
-    for (var p = 0; p < pages.length; p++) {
-      var ws = pages[p].words.slice().sort(function (a, b) { return a[2] - b[2] })
-      for (var k = 0; k < ws.length; k++) {
-        var m = /^(?:\d{4}[.년/\s]*)?(\d{1,2})월/.exec(ws[k][0]) || /^(\d{4})[./](\d{1,2})$/.exec(ws[k][0])
-        if (m) { var v = +(m[2] || m[1]); if (v >= 1 && v <= 12) return v }
-        // "12" "월"처럼 따로 읽힌 경우
-        var n = /^(\d{1,2})$/.exec(ws[k][0])
-        if (n && +n[1] >= 1 && +n[1] <= 12) {
-          var h = ws[k][4] - ws[k][2]
-          var nx = ws.filter(function (o) { return /^월/.test(o[0]) && Math.abs(o[2] - ws[k][2]) < h && o[1] >= ws[k][3] - 2 && o[1] - ws[k][3] < h * 1.5 })[0]
-          if (nx) return +n[1]
-        }
-        var en = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.exec(ws[k][0])
-        if (en) return 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(en[1].toLowerCase()) / 3 + 1
+    for (var p = 0; p < (pages || []).length; p++) {
+      var v = monthOf(pages[p])
+      if (v) return v
+    }
+    return null
+  }
+  // 한 장에서 달 찾기, 못 찾으면 null
+  function monthOf(pg) {
+    var ws = pg.words.slice().sort(function (a, b) { return a[2] - b[2] })
+    for (var k = 0; k < ws.length; k++) {
+      var m = /^(?:\d{4}[.년/\s]*)?(\d{1,2})월/.exec(ws[k][0]) || /^(\d{4})[./](\d{1,2})$/.exec(ws[k][0])
+      if (m) { var v = +(m[2] || m[1]); if (v >= 1 && v <= 12) return v }
+      // "12" "월"처럼 따로 읽힌 경우 (OCR 글자 상자가 서로 겹치기도 한다)
+      var n = /^(\d{1,2})$/.exec(ws[k][0])
+      if (n && +n[1] >= 1 && +n[1] <= 12) {
+        var h = ws[k][4] - ws[k][2]
+        var nx = ws.filter(function (o) { return /^월/.test(o[0]) && Math.abs(o[2] - ws[k][2]) < h && o[1] > ws[k][1] && o[1] - ws[k][3] < h * 1.5 })[0]
+        if (nx) return +n[1]
       }
+      var en = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.exec(ws[k][0])
+      if (en) return 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(en[1].toLowerCase()) / 3 + 1
+    }
+    // 달력 위에 "12"만 크게 쓰는 앱: 날짜 숫자보다 훨씬 큰 1~12 숫자가 날짜들보다 위에 있으면 그 달
+    var nums = pg.words.filter(function (w) { return /^\d{1,2}$/.test(w[0]) })
+    if (nums.length >= 8) {
+      var hs = nums.map(function (w) { return w[4] - w[2] }).sort(function (a, b) { return a - b })
+      var mh = hs[hs.length >> 1]
+      var big = nums.filter(function (w) { return +w[0] >= 1 && +w[0] <= 12 && w[4] - w[2] > mh * 1.6 })
+        .sort(function (a, b) { return a[2] - b[2] })[0]
+      if (big && nums.filter(function (w) { return w[2] < big[2] && w !== big }).length === 0) return +big[0]
     }
     return null
   }
@@ -184,12 +222,30 @@ window.CalRead = (function () {
     var fy = fit(inl.map(function (w) { return [weekOf(w), w.y0] }))
     var weeks = {}
     inl.forEach(function (w) { weeks[weekOf(w)] = 1 })
-    if (!fy || Object.keys(weeks).length < 2 || fy.b <= 0) {
+    var realRows = !(!fy || Object.keys(weeks).length < 2 || fy.b <= 0)
+    if (!realRows) {
       fy = { a: median(inl.map(function (w) { return w.y0 })) - fx.b * 1.3 * weekOf(inl[0]), b: fx.b * 1.3 }
     }
     var colW = fx.b, rowH = fy.b
     var top = fy.a - rowH * 0.12, left = fx.a - colW / 2
+    // 폰 달력은 보통 화면 가로를 7칸으로 나눈다: 그러면 숫자가 칸 왼쪽에 붙어 있어도 칸 경계는 화면 기준
+    if (Math.abs(colW * 7 - pg.w) < pg.w * 0.06) {
+      var gl = (pg.w - colW * 7) / 2
+      var k0 = Math.round((left - gl) / colW)
+      if (Math.abs(left - gl - k0 * colW) < colW * 0.45) left = gl + k0 * colW
+    }
     var lastWeek = Math.floor((days + off - 1) / 7)
+    // 칸 위치를 믿어도 되는지: 그 달 모든 날짜 칸이 캡처 안에 들어오고, 읽힌 날짜 숫자가 고르게 맞아야 한다
+    var why = ''
+    var colsSeen = {}
+    inl.forEach(function (w) { colsSeen[(w.v + off - 1) % 7] = 1 })
+    var res = inl.map(function (w) { return Math.abs(fx.a + fx.b * ((w.v + off - 1) % 7) - w.xc) / colW })
+    if (!realRows || Object.keys(weeks).length < 3) why = 'rows'
+    else if (inl.length < Math.max(7, days * 0.3)) why = 'few'
+    else if (Object.keys(colsSeen).length < 5) why = 'cols'
+    else if (median(res) > 0.15) why = 'fit'
+    else if (left < -colW * 0.35 || left + colW * 7 > pg.w + colW * 0.35) why = 'x'
+    else if (top < -rowH * 0.4 || top + rowH * (lastWeek + 1) > pg.h + rowH * 0.6) why = 'y'
     var out = {}
     W.forEach(function (w) {
       if (inl.indexOf(w) >= 0) return
@@ -203,29 +259,51 @@ window.CalRead = (function () {
       if (w.c < 30 && !/[가-힣]{2}|[A-Za-z]{3}|\d{1,2}:\d{2}/.test(t)) return // 흐릿한 잡티
       ;(out[d] = out[d] || []).push(w)
     })
-    var res = {}
+    var txt = {}
     Object.keys(out).forEach(function (d) {
       var ws = out[d].sort(function (a, b) { return Math.abs(a.yc - b.yc) < hgt * 0.6 ? a.x0 - b.x0 : a.yc - b.yc })
       // 글자 사이가 붙어 있으면 띄어쓰기 없이 ("종 강 파티" → "종강 파티")
-      res[d] = ws.reduce(function (str, w, i) {
+      txt[d] = ws.reduce(function (str, w, i) {
         var prev = ws[i - 1]
         var gap = prev && Math.abs(prev.yc - w.yc) < hgt * 0.6 ? w.x0 - prev.x1 : Infinity
         return str + (i === 0 ? '' : gap < (w.y1 - w.y0) * 0.5 ? '' : ' ') + w.t
       }, '')
     })
-    return { found: inl.length, days: res }
+    // 날짜별 칸 (캡처 크기 대비 비율 x, y, w, h)
+    var cells = {}
+    for (var d = 1; d <= days; d++) {
+      var idx = d + off - 1
+      cells[d] = [(left + (idx % 7) * colW) / pg.w, (top + Math.floor(idx / 7) * rowH) / pg.h, colW / pg.w, rowH / pg.h]
+    }
+    return { found: inl.length, days: txt, cells: cells, sure: !why, why: why, monday: off !== first }
+  }
+  // 그 달 캡처인지: 캡처에 달이 적혀 있으면 그 달만, 안 적혀 있으면 칸 위치로만 판단
+  function pageFor(pg, year, month) {
+    var mo = monthOf(pg)
+    if (mo && mo !== month) return { other: mo }
+    return page(pg, year, month)
   }
   // 여러 장 합치기 → { 날짜: '글자' }, 하나도 못 찾으면 null
+  // 다른 달 캡처나 칸 위치가 확실하지 않은 캡처는 글자도 쓰지 않는다 (엉뚱한 날짜에 일정이 들어가지 않게)
   function analyze(pages, year, month) {
     var all = null
     ;(pages || []).forEach(function (pg) {
-      var r = page(pg, year, month)
-      if (!r) return
+      var r = pageFor(pg, year, month)
+      if (!r || !r.sure) return
       all = all || {}
       Object.keys(r.days).forEach(function (d) { all[d] = all[d] ? all[d] + ' · ' + r.days[d] : r.days[d] })
     })
     return all
   }
+  // 캡처마다 날짜 칸 위치 → [{ sure, cells: { 날짜: [x, y, w, h] }, other, why }]
+  function align(pages, year, month) {
+    return (pages || []).map(function (pg) {
+      var r = pageFor(pg, year, month)
+      if (!r) return { sure: false, why: 'none' }
+      if (r.other) return { sure: false, why: 'month', other: r.other }
+      return { sure: r.sure, why: r.why, cells: r.sure ? r.cells : null, monday: r.monday, ar: pg.w / pg.h }
+    })
+  }
 
-  return { saveCaps: saveCaps, loadCaps: loadCaps, read: read, guessMonth: guessMonth, analyze: analyze }
+  return { saveCaps: saveCaps, loadCaps: loadCaps, clearCaps: clearCaps, snapshot: snapshot, read: read, guessMonth: guessMonth, analyze: analyze, align: align }
 })()

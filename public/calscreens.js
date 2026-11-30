@@ -1,6 +1,7 @@
 // B4 캡처 읽기 화면, B5 달력 확인 화면 (calread.js를 쓴다)
 // 저장하는 것
 //   sessionStorage ieogallae:ocr   B4에서 읽은 글자와 위치 { id, pages, failed }
+//   sessionStorage ieogallae:capview  B5 원본 비교용 캡처 사본 { id, imgs: [data URL] } (이 탭에서만, 친구 화면에는 안 씀)
 //   localStorage   ieogallae:month B4에서 고른 달 'YYYY-MM'
 //   localStorage   ieogallae:b5    B5 날짜별 상태 { key, ocrId, days: { 날짜: { st, text, from, to } } }
 //     st: ok 가능(O) · part 부분 가능(세모) · no 불가(X) · unk 일정 아직 안 나옴(?)
@@ -60,20 +61,36 @@
     }
     progress(0)
     CalRead.loadCaps().then(function (caps) {
+      var old = get(sessionStorage, 'ieogallae:ocr')
+      // 이미 읽은 캡처 (원본은 읽은 뒤 지워서 id만 남아 있다)
+      if (caps && old && old.id === caps.id) return finish(!old.failed, CalRead.guessMonth(old.pages))
       if (!caps || !caps.files || !caps.files.length) {
         // 캡처 없이 왔으면 예시 달력으로
-        try { sessionStorage.removeItem('ieogallae:ocr') } catch (e) {}
+        try { sessionStorage.removeItem('ieogallae:ocr'); sessionStorage.removeItem('ieogallae:capview') } catch (e) {}
         var f = 0, t = setInterval(function () { f += 0.2; progress(f); if (f >= 1) { clearInterval(t); finish(true) } }, 150)
         return
       }
-      var old = get(sessionStorage, 'ieogallae:ocr')
-      if (old && old.id === caps.id) return finish(!old.failed, CalRead.guessMonth(old.pages))
+      var snap = CalRead.snapshot(caps.files)
       return CalRead.read(caps.files, progress).then(function (pages) {
         set(sessionStorage, 'ieogallae:ocr', { id: caps.id, pages: pages })
-        finish(true, CalRead.guessMonth(pages))
+        return pages
       }, function () {
         set(sessionStorage, 'ieogallae:ocr', { id: caps.id, pages: [], failed: true })
-        finish(false)
+        return null
+      }).then(function (pages) {
+        // 원본 비교용 사본만 이 탭에 두고, 브라우저에 보관했던 캡처 원본은 지운다
+        return snap.then(function (imgs) {
+          try { sessionStorage.removeItem('ieogallae:capview') } catch (e) {}
+          set(sessionStorage, 'ieogallae:capview', { id: caps.id, imgs: imgs })
+          var kept = get(sessionStorage, 'ieogallae:capview')
+          if (kept && kept.id === caps.id) return
+          // 저장 공간이 모자라면 작게 줄여서 한 번 더
+          return CalRead.snapshot(caps.files, true).then(function (small) {
+            set(sessionStorage, 'ieogallae:capview', { id: caps.id, imgs: small })
+          })
+        }).then(function () {
+          return CalRead.clearCaps(caps.id)
+        }).then(function () { finish(!!pages, pages && CalRead.guessMonth(pages)) })
       })
     })
     return
@@ -91,27 +108,8 @@
   cellsNow.forEach(function (b) {
     var st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
     var k = Object.keys(ST).filter(function (s) { return ST[s] === st })[0]
-    if (k && !tpl[k]) tpl[k] = { cls: b.className, html: b.innerHTML, num: text(b) }
+    if (k && !tpl[k]) tpl[k] = { cls: b.className, numCls: b.querySelector('span').className, icon: b.querySelector('svg').outerHTML }
   })
-  var ocr = get(sessionStorage, 'ieogallae:ocr')
-  var ocrId = ocr ? ocr.id : null
-  var state = get(localStorage, 'ieogallae:b5')
-  var h1 = document.querySelector('h1')
-  if (!state || state.key !== key || state.ocrId !== ocrId) {
-    state = { key: key, ocrId: ocrId, days: {} }
-    var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
-    for (var d = 1; d <= DAYS; d++) {
-      if (read) { var rt = dropHolidays(read[d]); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
-      else if (!ocr && key === '2026-12') {
-        // 캡처 없이 왔으면 Stitch 예시 그대로
-        var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
-        var k = Object.keys(ST).filter(function (s) { return ST[s] === st })[0] || 'ok'
-        state.days[d] = { st: k, text: k === 'no' ? '일정 있음' : '', from: 19, to: 24 }
-      } else state.days[d] = { st: 'ok', text: '' }
-    }
-    if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
-    save()
-  }
   // 읽힌 글자에 정확한 시간(18:00, 오후 6시 30분 등)이 있으면 부분 가능, 없으면 불가
   //   되는 시간은 적힌 시간(여러 개면 가장 이른 것)부터 5시간 (30분 단위, 24시까지)
   // 캘린더 앱이 원래 보여주는 공휴일·기념일·절기 이름은 내 일정이 아니니 빼고 읽는다
@@ -148,6 +146,26 @@
     a = Math.min(a, 23.5)
     return { st: 'part', text: t, from: a, to: Math.min(24, a + 5) }
   }
+  var ocr = get(sessionStorage, 'ieogallae:ocr')
+  var ocrId = ocr ? ocr.id : null
+  var state = get(localStorage, 'ieogallae:b5')
+  var h1 = document.querySelector('h1')
+  // 새 캡처를 읽었을 때만 처음부터 다시 만든다 (새 탭처럼 읽은 글자가 없으면 고친 내용을 그대로 둔다)
+  if (!state || !state.days || state.key !== key || (ocr && state.ocrId !== ocrId)) {
+    state = { key: key, ocrId: ocrId, days: {} }
+    var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
+    for (var d = 1; d <= DAYS; d++) {
+      if (read) { var rt = dropHolidays(read[d]); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
+      else if (!ocr && key === '2026-12') {
+        // 캡처 없이 왔으면 Stitch 예시 그대로
+        var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
+        var k = Object.keys(ST).filter(function (s) { return ST[s] === st })[0] || 'ok'
+        state.days[d] = { st: k, text: k === 'no' ? '일정 있음' : '', from: 19, to: 24 }
+      } else state.days[d] = { st: 'ok', text: '' }
+    }
+    if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
+    save()
+  }
   function save() { set(localStorage, 'ieogallae:b5', state) }
   // 14.5 → '14시 30분'
   function hm(h) { return Math.floor(h) + '시' + (h % 1 ? ' 30분' : '') }
@@ -159,14 +177,70 @@
   $$('button').filter(function (b) { return /^시간 입력 필요/.test(text(b)) }).forEach(function (b) { b.remove() })
   var unkP = $$('p').filter(function (p) { return /^아직 일정 모르는 날/.test(text(p)) })[0]
 
+  // ---------- 캡처 원본: 같은 날짜 칸 배경으로 ----------
+  // B4가 이 탭에 남긴 사본만 쓴다. 칸 위치가 확실한 캡처만 칸에 맞추고, 나머지는 "원본 전체 보기"로.
+  var view = get(sessionStorage, 'ieogallae:capview')
+  var imgs = ocr && view && view.id === ocr.id && view.imgs ? view.imgs : []
+  var urls = imgs.map(function (src) {
+    if (!src) return null
+    try {
+      var bin = atob(src.split(',')[1]), u8 = new Uint8Array(bin.length)
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
+      return URL.createObjectURL(new Blob([u8], { type: (/^data:([^;,]+)/.exec(src) || [])[1] || 'image/png' }))
+    } catch (e) { return null }
+  })
+  var al = ocr && !ocr.failed && urls.length ? CalRead.align(ocr.pages, Y, M) : []
+  var capOf = {}, loose = []
+  urls.forEach(function (u, i) {
+    if (!u) return
+    var a = al[i]
+    if (!a || !a.sure) { loose.push(u); return }
+    Object.keys(a.cells).forEach(function (d) { if (!capOf[d]) capOf[d] = { u: u, r: a.cells[d], ar: a.ar } })
+  })
+  var capMode = Object.keys(capOf).length > 0
+  var CELL_H = capMode ? 62 : 52 // 날짜 숫자와 일정이 붙지 않게 세로를 늘린다
+  var css = document.createElement('style')
+  css.textContent =
+    '.ig-cell{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}' +
+    '.ig-cell>*{pointer-events:none}' +
+    '.ig-num,.ig-mark{position:relative;z-index:1}' +
+    // 기본 화면: 캡처는 은은하게, 캡처 쪽 날짜 숫자 자리는 가려서 사이트 숫자가 번져 보이지 않게
+    '.ig-cap{position:absolute;inset:0;z-index:0;opacity:.55;mix-blend-mode:multiply;' +
+    '-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 15px,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,transparent 15px,#000 20px)}' +
+    '.ig-cap-box{position:absolute;left:0;right:0;top:0;overflow:hidden}' +
+    '.ig-cap-img{position:absolute;left:0;top:0;background-size:100% 100%;background-repeat:no-repeat}' +
+    '.ig-capmode .ig-cell{justify-content:flex-start;padding-top:3px}' +
+    '.ig-capmode .ig-num{font-weight:700;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}' +
+    '.ig-capmode .ig-mark{position:absolute;right:2px;bottom:2px;display:flex;padding:2px;border-radius:9999px;background:rgba(255,255,255,.92)}' +
+    // 누르고 있는 동안: 상태 배경·기호를 빼고 캡처를 선명하게 (칸 크기·위치는 그대로)
+    '.ig-cmp .ig-cell{background:#fff!important;border-color:rgba(59,42,107,.22)!important;border-style:solid!important}' +
+    '.ig-cmp .ig-mark{visibility:hidden}' +
+    '.ig-cmp .ig-cell.has-cap .ig-num{visibility:hidden}' +
+    '.ig-cmp .ig-cap{opacity:1;mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}' +
+    '.ig-cmp-btn{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    '.ig-cmp-btn[aria-pressed="true"]{background:#7B5CD6;color:#fff}'
+  document.head.appendChild(css)
+  if (capMode) grid.classList.add('ig-capmode')
+
   var heads = $$(':scope > span', grid).filter(function (s) { return text(s) })
   var btns = {}
   function cell(d) {
-    var s = state.days[d], t = tpl[s.st] || tpl.ok
+    var s = state.days[d], t = tpl[s.st] || tpl.ok, c = capOf[d]
     var b = btns[d] || document.createElement('button')
     b.type = 'button'
-    b.className = t.cls
-    b.innerHTML = t.html.replace('>' + t.num + '<', '>' + d + '<')
+    b.className = t.cls.replace(/\bh-11\b/, '') + ' ig-cell' + (c ? ' has-cap' : '')
+    b.style.height = CELL_H + 'px'
+    var html = ''
+    if (c) {
+      // 캡처의 이 날짜 칸만: 칸 너비에 맞춰 같은 비율로 키우고 위쪽(날짜 숫자 쪽)을 맞춘다
+      var r = c.r
+      html += '<span class="ig-cap" aria-hidden="true"><span class="ig-cap-box" style="aspect-ratio:' + (r[2] * c.ar).toFixed(5) + '/' + r[3].toFixed(5) + '">' +
+        '<span class="ig-cap-img" style="background-image:url(' + c.u + ');width:' + (100 / r[2]).toFixed(3) + '%;aspect-ratio:' + c.ar.toFixed(5) +
+        // transform 대신 left/top으로 옮긴다 (한 번 더 보간되어 글자가 흐려지지 않게)
+        ';left:' + (-r[0] / r[2] * 100).toFixed(3) + '%;top:' + (-r[1] / r[3] * 100).toFixed(3) + '%"></span></span></span>'
+    }
+    html += '<span class="ig-num ' + t.numCls + '">' + d + '</span><span class="ig-mark" aria-hidden="true">' + t.icon + '</span>'
+    b.innerHTML = html
     b.setAttribute('aria-label', M + '월 ' + d + '일 ' + ST[s.st] + (s.st === 'part' ? ' ' + hm(s.from) + '~' + hm(s.to) : ''))
     b.style.cursor = 'pointer'
     if (!btns[d]) { btns[d] = b; b.addEventListener('click', function () { openSheet(d) }) }
@@ -182,6 +256,81 @@
   for (var e = 0; e < FIRST; e++) grid.appendChild(document.createElement('span'))
   for (var d2 = 1; d2 <= DAYS; d2++) grid.appendChild(cell(d2))
   counts()
+
+  // ---------- 원본 비교 (누르고 있는 동안만) ----------
+  if (capMode && title) {
+    var head = title.parentElement
+    head.className = 'grid items-center gap-gutter-sm py-gutter-xs'
+    head.style.gridTemplateColumns = '1fr auto 1fr'
+    head.insertBefore(document.createElement('span'), title)
+    var side = document.createElement('div')
+    side.className = 'flex flex-col items-end gap-0.5 min-w-0'
+    side.innerHTML = '<button type="button" class="ig-cmp-btn min-h-[32px] px-gutter-sm rounded-full bg-surface-subtle border-[1.5px] border-border font-caption text-caption-sm text-on-surface whitespace-nowrap" aria-pressed="false" aria-describedby="ig-cmp-hint">원본 비교</button>' +
+      '<span id="ig-cmp-hint" class="font-caption text-[11px] leading-tight text-muted whitespace-nowrap">길게 눌러 원본 보기</span>'
+    head.appendChild(side)
+    var cmpBtn = side.firstElementChild
+    var cmp = function (on) {
+      grid.classList.toggle('ig-cmp', on)
+      cmpBtn.setAttribute('aria-pressed', on ? 'true' : 'false')
+    }
+    var off = function () { cmp(false) }
+    // 누르는 즉시 원본, 떼거나(밖에서 떼도) 터치가 취소되면 바로 판독 결과로
+    cmpBtn.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return
+      e.preventDefault()
+      try { cmpBtn.setPointerCapture(e.pointerId) } catch (x) {}
+      cmp(true)
+    })
+    ;['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { cmpBtn.addEventListener(ev, off) })
+    cmpBtn.addEventListener('contextmenu', function (e) { e.preventDefault() })
+    // 키보드: 스페이스·엔터를 누르고 있는 동안
+    cmpBtn.addEventListener('keydown', function (e) {
+      if (e.key !== ' ' && e.key !== 'Enter') return
+      e.preventDefault()
+      if (!e.repeat) cmp(true)
+    })
+    cmpBtn.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); off() } })
+    cmpBtn.addEventListener('blur', off)
+    window.addEventListener('blur', off)
+    document.addEventListener('visibilitychange', off)
+  }
+
+  // ---------- 칸에 맞추지 못한 캡처: 원본 전체 보기 ----------
+  if (loose.length) {
+    var looseRow = document.createElement('div')
+    looseRow.className = 'flex items-center justify-between gap-gutter-sm pt-gutter-xs'
+    looseRow.innerHTML = '<span class="font-caption text-caption-sm text-muted min-w-0">' +
+      (capMode ? '캡처 ' + loose.length + '장은 날짜 칸에 맞추지 못했어' : '캡처를 날짜 칸에 맞추지 못했어') + '</span>' +
+      '<button type="button" class="min-h-[32px] px-gutter-sm rounded-full bg-surface-subtle border-[1.5px] border-border font-caption text-caption-sm text-on-surface whitespace-nowrap shrink-0">원본 전체 보기</button>'
+    grid.insertAdjacentElement('afterend', looseRow)
+    var fullBtn = looseRow.lastElementChild
+    var fullOv = null
+    var closeFull = function () {
+      fullOv.style.display = 'none'
+      document.body.style.overflow = ''
+      fullBtn.focus()
+    }
+    fullBtn.addEventListener('click', function () {
+      if (!fullOv) {
+        fullOv = document.createElement('div')
+        fullOv.className = 'fixed inset-0 z-50 overflow-y-auto'
+        fullOv.style.background = 'rgba(28,20,52,.92)'
+        fullOv.setAttribute('role', 'dialog'); fullOv.setAttribute('aria-modal', 'true'); fullOv.setAttribute('aria-label', '캡처 원본')
+        fullOv.innerHTML = '<div class="w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-md">' +
+          '<div class="flex items-center justify-between"><span class="font-body text-body-bold text-on-primary">캡처 원본</span>' +
+          '<button type="button" class="min-h-[36px] px-gutter-md rounded-full bg-surface-subtle border-[1.5px] border-border font-caption text-caption-sm text-on-surface">닫기</button></div>' +
+          loose.map(function (u) { return '<img src="' + u + '" alt="내 캘린더 캡처 원본" class="block w-full h-auto bg-surface-subtle">' }).join('') +
+          '</div>'
+        fullOv.querySelector('button').addEventListener('click', closeFull)
+        fullOv.addEventListener('click', function (e) { if (e.target === fullOv || e.target === fullOv.firstElementChild) closeFull() })
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fullOv.style.display !== 'none') closeFull() })
+        document.body.appendChild(fullOv)
+      }
+      fullOv.style.display = ''
+      document.body.style.overflow = 'hidden'
+      fullOv.querySelector('button').focus()
+    })
+  }
 
   // ---------- 날짜 시트 (B5-S 화면을 그대로 가져와 띄운다) ----------
   var sheet = null
