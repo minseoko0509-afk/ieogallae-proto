@@ -1,7 +1,7 @@
 // UT 모드: /ut에서 시작하면 켜진다. 평소 프로토타입에는 아무것도 하지 않는다.
-// - 과제 지시 카드(T1 → T2-A → T3)를 띄우고, 과제 중에는 오른쪽 가장자리에 작은 'T1' 탭만 보인다
+// - 과제 지시 카드(T1 → T2 → T3)를 띄우고, 과제 중에는 오른쪽 가장자리에 작은 'T1' 탭만 보인다
 // - 과제마다 걸린 시간, 지나간 화면과 머문 시간, 탭 수, 반응 없는 곳을 누른 수(헛탭), 뒤로 가기 수를 남긴다
-// - 끝 조건: T1 = A4-K에서 초대장 전송, T2-A = B6 제출 화면, T3 = D2-K에서 확정 카드 전송
+// - 끝 조건: T1 = A4-K에서 초대장 전송, T2 = B6 제출 화면, T3 = D2-K에서 확정 카드 전송
 // - 기록은 이 브라우저 localStorage에만 남는다 (ieogallae:ut = 진행 중, ieogallae:ut-all = 끝난 참가자들)
 window.UT = (function () {
   var KEY = 'ieogallae:ut', ALL = 'ieogallae:ut-all'
@@ -9,7 +9,7 @@ window.UT = (function () {
   var TASKS = [
     { id: 'T1', name: '약속 만들기', who: '주최자', start: 'a0',
       text: "당신은 모임 주최자입니다. '연말 방어회 모임' 이름으로 12월 중에 6명이 모이는 저녁 약속 잡기 링크를 만들어, 단톡방에 공유해 주세요." },
-    { id: 'T2-A', name: '캡처로 응답', who: '초대받은 친구', start: 'b0',
+    { id: 'T2', name: '캡처로 응답', who: '초대받은 친구', start: 'b0',
       text: '이번엔 초대받은 친구의 관점입니다. 받은 초대장 링크에 접속해서 내 일정을 넣어주세요. 직접 본인의 12월 캘린더 사진을 캡처해 첨부하고, 분석하는 기능을 사용해주세요.' },
     { id: 'T3', name: '확정·공유', who: '주최자', start: 'c1',
       text: '다시 당신은 주최자입니다. 친구들 응답이 모였으니 응답 현황을 보고, 가장 많은 사람이 가능한 날짜로 확정해주세요. 확정 후, 구글 캘린더 혹은 폰 캘린더에 일정을 등록하고, 최종 일정을 단톡방에 공유해주세요.' },
@@ -211,7 +211,7 @@ window.UT = (function () {
     if (S.phase !== 'run') return
     var r = rec()
     r.t1 = Date.now(); r.result = result
-    if (task().id === 'T2-A') { var fx = b5Changes(); if (fx) r.fixed = fx }
+    if (task().id === 'T2') { var fx = b5Changes(); if (fx) r.fixed = fx }
     S.phase = 'seq'; save(S)
     var b = document.querySelector('.ut-tab'); if (b) b.remove()
     seq()
@@ -266,7 +266,7 @@ window.UT = (function () {
     var T = task().id
     if (T === 'T1' && id === 'a4-k') watchSent()
     if (T === 'T3' && id === 'd2-k') watchSent()
-    if (T === 'T2-A' && id === 'b6') setTimeout(function () { finish('성공') }, 1500)
+    if (T === 'T2' && id === 'b6') setTimeout(function () { finish('성공') }, 1500)
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot)
   else boot()
