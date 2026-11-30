@@ -78,12 +78,30 @@ for (const dir of readdirSync(SRC)) {
   list.push({ id, title })
 }
 
+// Stitch에 없는, 직접 만든 화면(extra/<id>.html). 같은 스크립트를 붙이고, <!--LOGO-->에는 Stitch 로고를 넣는다
+const LOGO = (readFileSync(`${SRC}/b1_invite_landing/code.html`, 'utf8').match(/<svg viewBox="0 0 72 18"[\s\S]*?<\/svg>/) || [''])[0]
+const EXTRA = { 'b0': 'b1', 'b0-k': 'b1' } // 화면 ID: 목록에서 이 화면 바로 앞에 둔다
+for (const f of existsSync('extra') ? readdirSync('extra') : []) {
+  const id = f.replace(/\.html$/, '')
+  if (!(id in EXTRA)) continue
+  let html = readFileSync(`extra/${f}`, 'utf8')
+  const title = (html.match(/<title>(.*?)<\/title>/) || [])[1] || id
+  html = html
+    .replace(/__V__/g, V)
+    .split('<!--LOGO-->').join(LOGO)
+    .replace('<body', `<body data-screen="${id}"`)
+    .replace('</body>', ['people', 'me', 'settings', 'interact', 'nav'].map((n) => '<script src="/' + n + '.js?v=' + V + '"></script>').join('\n') + '\n</body>')
+  writeFileSync(`${OUT}/${id}.html`, html)
+  list.push({ id, title })
+}
+
 // 첫 화면은 S0 스플래시
 writeFileSync(`${OUT}/index.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="refresh" content="0; url=/s0"><title>이어갈래?</title></head><body></body></html>\n`)
 
 // 확인용 화면 목록
 const order = Object.values(SCREENS)
+for (const [x, before] of Object.entries(EXTRA)) order.splice(order.indexOf(before), 0, x)
 list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
 writeFileSync(`${OUT}/screens.html`, `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>화면 목록 — 이어갈래?</title>
