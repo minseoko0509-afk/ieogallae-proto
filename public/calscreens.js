@@ -188,6 +188,8 @@
       } else state.days[d] = { st: 'ok', text: '' }
     }
     if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
+    // 분석 직후 상태를 따로 둔다 (UT에서 참가자가 몇 날짜를 고쳤는지 비교용)
+    state.orig = JSON.parse(JSON.stringify(state.days))
     save()
   }
   if (ocr && ocr.none && h1) h1.textContent = '안 되는 날만 눌러서 바꿔줘'

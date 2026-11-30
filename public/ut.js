@@ -14,6 +14,8 @@ window.UT = (function () {
     { id: 'T3', name: '확정·공유', who: '주최자', start: 'c1',
       text: '다시 당신은 주최자입니다. 친구들 응답이 모였으니 응답 현황을 보고, 가장 많은 사람이 가능한 날짜로 확정해주세요. 확정 후, 구글 캘린더 혹은 폰 캘린더에 일정을 등록하고, 최종 일정을 단톡방에 공유해주세요.' },
   ]
+  // 기록을 받을 구글 시트 웹 앱 주소 (scripts/ut-sheet.gs). 비어 있으면 시트로 보내지 않고 CSV만 쓴다
+  var SHEET = ''
   var SEQ_Q = '이 과제는 얼마나 쉬웠나요?'
   var RESULTS = ['성공', '도움 받고 성공', '실패']
 
@@ -49,17 +51,44 @@ window.UT = (function () {
     return out
   }
 
+  // H3: B5에서 분석 결과와 달라진 날짜 (상태가 바뀌었거나, 세모 날짜의 시간이 바뀐 것)
+  function b5Changes() {
+    var b5; try { b5 = JSON.parse(localStorage.getItem('ieogallae:b5')) } catch (e) {}
+    if (!b5 || !b5.orig || !b5.days) return null
+    var days = []
+    Object.keys(b5.days).forEach(function (d) {
+      var a = b5.orig[d] || {}, b = b5.days[d] || {}
+      if (a.st !== b.st || (b.st === 'part' && (a.from !== b.from || a.to !== b.to))) days.push(+d)
+    })
+    return days.sort(function (x, y) { return x - y })
+  }
+
   function csvRows(sessions) {
-    var head = ['참가자', '과제', '결과', '시간(초)', 'SEQ', '막힌 화면', '메모', '탭 수', '헛탭 수', '뒤로 가기', '화면 순서', '시작 시각']
+    var head = ['참가자', '과제', '결과', '시간(초)', 'SEQ', '막힌 화면', '메모', '탭 수', '헛탭 수', '뒤로 가기', '화면 순서', '시작 시각', 'B5 고친 날짜 수', '고친 날짜']
     var rows = [head]
     sessions.forEach(function (S) {
       TASKS.forEach(function (T) {
         var t = (S.tasks || {})[T.id] || {}, m = summary(t)
         rows.push([S.pid, T.id, t.result || (t.t0 ? '' : '안 함'), m.sec == null ? '' : m.sec, t.seq || '', m.stuck.join(' / '), t.memo || '',
-          t.taps || 0, t.dead || 0, t.back || 0, m.path.join(' > '), t.t0 ? new Date(t.t0).toLocaleString('ko-KR') : ''])
+          t.taps || 0, t.dead || 0, t.back || 0, m.path.join(' > '), t.t0 ? new Date(t.t0).toLocaleString('ko-KR') : '',
+          t.fixed ? t.fixed.length : '', t.fixed ? t.fixed.map(function (d) { return d + '일' }).join(', ') : ''])
       })
     })
     return rows
+  }
+  // 구글 시트로 보내기: 끝난 참가자 중 아직 안 보낸 것만. 같은 기록 ID는 시트에서 한 번만 들어간다
+  function sendSheet(done) {
+    var all = load(ALL) || []
+    var todo = all.filter(function (S) { return !S.sent })
+    if (!SHEET || !todo.length) return done && done(SHEET ? 'none' : 'off')
+    var rows = csvRows(todo).slice(1).map(function (r, i) { var S = todo[Math.floor(i / TASKS.length)]; return r.concat(S.pid + '-' + (S.startedAt || '')) })
+    fetch(SHEET, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows: rows }) })
+      .then(function () {
+        var now = load(ALL) || []
+        now.forEach(function (S) { if (todo.some(function (x) { return x.pid === S.pid && x.startedAt === S.startedAt })) S.sent = Date.now() })
+        save(now, ALL); done && done('ok')
+      })
+      .catch(function () { done && done('fail') })
   }
   function csv(sessions) {
     return '﻿' + csvRows(sessions).map(function (r) {
@@ -67,7 +96,7 @@ window.UT = (function () {
     }).join('\n')
   }
 
-  var api = { KEY: KEY, ALL: ALL, TASKS: TASKS, SCENE: SCENE, load: load, save: save, resetPrototype: resetPrototype, summary: summary, csv: csv, csvRows: csvRows, label: label }
+  var api = { KEY: KEY, ALL: ALL, TASKS: TASKS, SCENE: SCENE, load: load, save: save, resetPrototype: resetPrototype, summary: summary, csv: csv, csvRows: csvRows, sendSheet: sendSheet, hasSheet: function () { return !!SHEET }, label: label }
 
   var id = document.body.getAttribute('data-screen')
   var S = load()
@@ -187,6 +216,7 @@ window.UT = (function () {
     if (S.phase !== 'run') return
     var r = rec()
     r.t1 = Date.now(); r.result = result
+    if (task().id === 'T2-A') { var fx = b5Changes(); if (fx) r.fixed = fx }
     S.phase = 'seq'; save(S)
     var b = document.querySelector('.ut-tab'); if (b) b.remove()
     seq()

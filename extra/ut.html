@@ -57,6 +57,7 @@
   <section class="card hidden" id="res">
     <span class="tag">결과</span>
     <h1 id="res-h">기록</h1>
+    <p class="muted" id="sheet"></p>
     <div id="list"></div>
     <button type="button" class="btn" id="csv">CSV 내려받기</button>
     <button type="button" class="btn warn" id="clear">기록 모두 지우기</button>
@@ -109,11 +110,19 @@
         var cls = t.result === '성공' ? 'ok' : t.result === '실패' ? 'no' : 'help'
         return '<p class="t"><span class="r">' + T.id + '</span><span class="' + cls + '">' + esc(t.result || '안 함') + '</span>' +
           (m.sec != null ? ' · ' + m.sec + '초' : '') + (t.seq ? ' · SEQ ' + t.seq : '') +
+          (t.fixed ? '<br>B5에서 고친 날짜: ' + t.fixed.length + '개' + (t.fixed.length ? ' (' + t.fixed.join(', ') + '일)' : '') : '') +
           (m.stuck.length ? '<br><span class="stuck">막힘: ' + esc(m.stuck.join(', ')) + '</span>' : '') +
           (t.memo ? '<br>메모: ' + esc(t.memo) : '') + '</p>'
       }).join('') + '</div>'
     }).join('')
   }
+
+  // 끝난 기록은 구글 시트로 바로 보낸다 (안 된 건 다음에 /ut를 열 때 다시 보낸다)
+  function sheetMsg(st) {
+    var left = (U.load(U.ALL) || []).filter(function (S) { return !S.sent }).length
+    $('#sheet').textContent = st === 'off' ? '' : st === 'fail' ? '구글 시트로 못 보냈어요. 인터넷 연결 후 이 화면을 다시 열면 다시 보내요. (' + left + '명 남음)' : left ? '구글 시트로 보내는 중…' : '모든 기록이 구글 시트에 저장됐어요.'
+  }
+  if (all.length) { sheetMsg(U.hasSheet() ? 'wait' : 'off'); U.sendSheet(sheetMsg) }
 
   $('#csv').addEventListener('click', function () {
     var blob = new Blob([U.csv(all)], { type: 'text/csv;charset=utf-8' })
