@@ -881,11 +881,10 @@
       document.body.appendChild(modal)
       modal.addEventListener('click', function (e) { if (e.target === modal) { modal.style.display = 'none'; document.body.style.overflow = '' } })
     }
-    // C3-D 마감 경고: A3 응답 마감일이 지났으면(또는 /c3?late) 미응답 경고 대신 두 단계로 하나씩 띄운다
+    // C3-D 경고: 확정하기를 누르면 답 안 한 사람이 있을 때 항상 두 단계로 하나씩 띄운다
     //   1) "마감됐는데 N명만 답했어. 이대로 확정할까?"  아니오 → 2) / 예 → D1
     //   2) "확정 안 하면 공유 링크가 안 만들어져. 그래도 미룰까?"  미룰래 → C2 / 확정할래 → D1
-    var dl = window.IG && IG.get('deadline')
-    var late = /[?&]late\b/.test(location.search) || (!!dl && new Date() > new Date(dl + 'T23:59:59'))
+    var late = true
     var showM = function (m) { m.style.display = 'flex'; document.body.style.overflow = 'hidden' }
     var hideM = function (m) { m.style.display = 'none'; document.body.style.overflow = '' }
     var lateModal = function (msg, left, right, onLeft, onRight) {
