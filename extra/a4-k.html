@@ -102,6 +102,11 @@
   .next.on { display: block; }
   .next:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #3B2A6B; }
   @media (prefers-reduced-motion: reduce) { .send, .sent.on { animation: none; } }
+
+  /* 카톡이 실제로 오는 것처럼: 들어오면 말풍선이 차례로 뿅 */
+  .wait { display: none !important; }
+  .arrive { animation: ig-in .24s steps(3, end); }
+  @keyframes ig-in { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 60% { transform: translateY(-2px) scale(1.03); opacity: 1; } 100% { transform: none; } }
 </style>
 </head>
 <body>
@@ -127,7 +132,7 @@
       </div>
       <div class="chat">
         <span class="day">2026년 11월 30일 월요일</span>
-        <div class="row">
+        <div class="row" data-at="800">
           <div class="av" aria-label="기본 프로필"><svg viewBox="0 0 12 12" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="#A9C1DA"/><g fill="#fff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/></g></svg></div>
           <div class="msgs">
             <p class="who">지안</p>
@@ -188,6 +193,15 @@
     setTimeout(function () { next.classList.add('on') }, 900)
   })
   next.addEventListener('click', function () { location.href = '/b0' })
+
+  // 말풍선을 하나씩 (data-at: 들어온 뒤 몇 ms에)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-at]'), function (el) {
+    el.classList.add('wait')
+    setTimeout(function () {
+      el.classList.remove('wait'); el.classList.add('arrive')
+      var c = document.querySelector('.chat'); c.scrollTop = c.scrollHeight
+    }, +el.getAttribute('data-at'))
+  })
 })()
 </script>
 </body></html>

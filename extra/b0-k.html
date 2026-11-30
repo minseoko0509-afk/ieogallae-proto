@@ -78,6 +78,11 @@
   .homebar i { width: 96px; height: 4px; background: #3B2A6B; }
   @keyframes ig-blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .tap { animation: none; } }
+
+  /* 카톡이 실제로 오는 것처럼: 들어오면 말풍선이 차례로 뿅 */
+  .wait { display: none !important; }
+  .arrive { animation: ig-in .24s steps(3, end); }
+  @keyframes ig-in { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 60% { transform: translateY(-2px) scale(1.03); opacity: 1; } 100% { transform: none; } }
 </style>
 </head>
 <body>
@@ -103,14 +108,14 @@
       </div>
       <div class="chat">
         <span class="day">2026년 11월 30일 월요일</span>
-        <div class="row">
+        <div class="row" data-at="700">
           <div class="av" aria-label="기본 프로필"><svg viewBox="0 0 12 12" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="#A9C1DA"/><g fill="#fff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/></g></svg></div>
           <div class="msgs">
             <p class="who">지안</p>
             <div class="line"><div class="bub">올해 가기 전에 한 번 봐야지!! 언제 돼?</div><span class="time clock-t">오후 4:11</span></div>
           </div>
         </div>
-        <div class="row">
+        <div class="row" data-at="1700">
           <div class="av" aria-label="기본 프로필"><svg viewBox="0 0 12 12" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="#A9C1DA"/><g fill="#fff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/></g></svg></div>
           <div class="msgs">
             <p class="who">민서</p>
@@ -126,8 +131,8 @@
               </a>
               <span class="time">&nbsp;</span>
             </div>
-            <div class="line"><div class="bub ig-invite-line">민서가 연말 방어회 모임에 초대했어! 되는 날 체크해줘~</div><span class="time clock-t">오후 4:11</span></div>
-            <p class="tap">▲ 초대장을 눌러서 열기</p>
+            <div class="line" data-at="2500"><div class="bub ig-invite-line">민서가 연말 방어회 모임에 초대했어! 되는 날 체크해줘~</div><span class="time clock-t">오후 4:11</span></div>
+            <p class="tap" data-at="3100">▲ 초대장을 눌러서 열기</p>
           </div>
         </div>
       </div>
@@ -148,6 +153,15 @@
   // A3-C에서 고친 초대 멘트
   try { var msg = localStorage.getItem('ieogallae:msg'); if (msg) document.querySelector('.ig-invite-msg').textContent = msg } catch (e) {}
   document.querySelector('.back').addEventListener('click', function () { history.back() })
+
+  // 말풍선을 하나씩 (data-at: 들어온 뒤 몇 ms에)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-at]'), function (el) {
+    el.classList.add('wait')
+    setTimeout(function () {
+      el.classList.remove('wait'); el.classList.add('arrive')
+      var c = document.querySelector('.chat'); c.scrollTop = c.scrollHeight
+    }, +el.getAttribute('data-at'))
+  })
 })()
 </script>
 </body></html>
