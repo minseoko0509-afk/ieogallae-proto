@@ -864,7 +864,7 @@
     var modal = $$('section[aria-label="미응답자 경고 모달 변형"]')[0]
     var nPeople = 6
     try { nPeople = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-    var answered = Math.ceil(nPeople * 0.7) - 1
+    var answered = Math.ceil(nPeople * 0.7) // C2와 같은 응답 수 (6명이면 5명)
     var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
     var missing = NAMES.slice(answered, nPeople)
     if (modal) {
@@ -881,12 +881,49 @@
       document.body.appendChild(modal)
       modal.addEventListener('click', function (e) { if (e.target === modal) { modal.style.display = 'none'; document.body.style.overflow = '' } })
     }
+    // C3-D 마감 경고: A3 응답 마감일이 지났으면(또는 /c3?late) 미응답 경고 대신 두 단계로 하나씩 띄운다
+    //   1) "마감됐는데 N명만 답했어. 이대로 확정할까?"  아니오 → 2) / 예 → D1
+    //   2) "확정 안 하면 공유 링크가 안 만들어져. 그래도 미룰까?"  미룰래 → C2 / 확정할래 → D1
+    var dl = window.IG && IG.get('deadline')
+    var late = /[?&]late\b/.test(location.search) || (!!dl && new Date() > new Date(dl + 'T23:59:59'))
+    var showM = function (m) { m.style.display = 'flex'; document.body.style.overflow = 'hidden' }
+    var hideM = function (m) { m.style.display = 'none'; document.body.style.overflow = '' }
+    var lateModal = function (msg, left, right, onLeft, onRight) {
+      var m = modal.cloneNode(true)
+      m.querySelector('h2').textContent = msg
+      var bs = $$('footer button', m)
+      bs[0].querySelector('span').textContent = left
+      bs[1].querySelector('span').textContent = right
+      on(bs[0], function (e) { e.preventDefault(); e.stopPropagation(); onLeft() })
+      on(bs[1], function (e) { e.preventDefault(); e.stopPropagation(); onRight() })
+      m.addEventListener('click', function (e) { if (e.target === m) hideM(m) })
+      document.body.appendChild(m)
+      return m
+    }
+    var late1 = null, late2 = null
+    if (modal && missing.length && late) {
+      late2 = lateModal('확정 안 하면 공유 링크가 안 만들어져. 그래도 미룰까?', '미룰래', '확정할래',
+        function () { location.href = '/c2' }, function () { location.href = '/d1' })
+      late1 = lateModal('마감됐는데 ' + answered + '명만 답했어. 이대로 확정할까?', '아니오', '예',
+        function () { hideM(late1); showM(late2) }, function () { location.href = '/d1' })
+    }
     on(byText('확정하기'), function (e) {
       e.preventDefault()
       if (timeIn) saveTime()
-      if (modal && missing.length) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden' }
+      if (late1) showM(late1)
+      else if (modal && missing.length) showM(modal)
       else location.href = '/d1'
     })
+  }
+  // C3-D 화면을 바로 열었을 때도 모달을 하나씩: 처음엔 첫 번째만, [아니오]를 누르면 두 번째로
+  if (id === 'c3-d') {
+    var dBoxes = $$('[role="alertdialog"]')
+    var dChip = $$('span').filter(function (s) { return /\[아니오\]를 누르면/.test(text(s)) })[0]
+    if (dBoxes.length === 2) {
+      dBoxes[1].style.display = 'none'
+      if (dChip) dChip.style.display = 'none'
+      on(byText('아니오'), function (e) { e.preventDefault(); dBoxes[0].style.display = 'none'; dBoxes[1].style.display = '' })
+    }
   }
   // ---------- 확정 뒤 화면: 고른 날짜·만나는 시간·참석 인원 ----------
   var MEET = null
