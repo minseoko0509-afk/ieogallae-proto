@@ -634,6 +634,16 @@
       var st = b.getAttribute('aria-label').split(' ').pop()
       if (!sample[st]) sample[st] = { cls: b.className, html: b.innerHTML, num: text(b) }
     })
+    // 처음엔 모든 날 가능(O)으로 시작한다. 안 되는 날만 눌러서 바꾼다 (Stitch 예시의 불가 날짜는 비운다)
+    function paint(b, st) {
+      var s = sample[st]
+      if (!s) return
+      var d = text(b)
+      b.className = s.cls
+      b.innerHTML = s.html.replace('>' + s.num + '<', '>' + d + '<')
+      b.setAttribute('aria-label', b.getAttribute('aria-label').split(' ').slice(0, -1).join(' ') + ' ' + st)
+    }
+    days.forEach(function (b) { if (!/ 가능$/.test(b.getAttribute('aria-label'))) paint(b, '가능') })
     days.forEach(function (b) {
       on(b, function () {
         var parts = b.getAttribute('aria-label').split(' ')

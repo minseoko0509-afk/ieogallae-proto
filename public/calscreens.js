@@ -65,8 +65,9 @@
       // 이미 읽은 캡처 (원본은 읽은 뒤 지워서 id만 남아 있다)
       if (caps && old && old.id === caps.id) return finish(!old.failed, CalRead.guessMonth(old.pages))
       if (!caps || !caps.files || !caps.files.length) {
-        // 캡처 없이 왔으면 예시 달력으로
-        try { sessionStorage.removeItem('ieogallae:ocr'); sessionStorage.removeItem('ieogallae:capview') } catch (e) {}
+        // 캡처 없이 분석하기를 눌렀으면 B5는 모든 날 가능(O)으로 시작한다 (사용자가 직접 고친다)
+        try { sessionStorage.removeItem('ieogallae:capview') } catch (e) {}
+        set(sessionStorage, 'ieogallae:ocr', { id: 'none:' + Date.now(), pages: [], none: true })
         var f = 0, t = setInterval(function () { f += 0.2; progress(f); if (f >= 1) { clearInterval(t); finish(true) } }, 150)
         return
       }
@@ -176,7 +177,7 @@
   // 새 캡처를 읽었을 때만 처음부터 다시 만든다 (새 탭처럼 읽은 글자가 없으면 고친 내용을 그대로 둔다)
   if (!state || !state.days || state.key !== key || (ocr && state.ocrId !== ocrId)) {
     state = { key: key, ocrId: ocrId, days: {} }
-    var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
+    var read = ocr && ocr.none ? {} : ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
     for (var d = 1; d <= DAYS; d++) {
       if (read) { var rt = dropHolidays(read[d], d); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
       else if (!ocr && key === '2026-12') {
@@ -189,6 +190,7 @@
     if (ocr && !read && h1) h1.textContent = '달력을 잘 못 읽었어. 날짜를 눌러서 직접 체크해줘'
     save()
   }
+  if (ocr && ocr.none && h1) h1.textContent = '안 되는 날만 눌러서 바꿔줘'
   function save() { set(localStorage, 'ieogallae:b5', state) }
   // 14.5 → '14시 30분'
   function hm(h) { return Math.floor(h) + '시' + (h % 1 ? ' 30분' : '') }
