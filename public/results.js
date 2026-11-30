@@ -20,7 +20,7 @@ window.RES = (function () {
   // 응답한 사람들 (people.js와 같은 규칙: 70% 넘은 뒤 N-1명, 최소 70%)
   var N = 6
   try { N = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-  var high = Math.ceil(N * 0.7) - 1 // 응답한 사람 수 (5명이면 3명, 6명이면 4명)
+  var high = Math.ceil(N * 0.7) // 응답한 사람 수: C2부터는 70%를 넘긴 뒤라 people.js와 같이 need명 (6명이면 5명, 7명이면 5명)
   var NAMES = ['민서', '지안', '서윤', '하린', '지운', '수빈', '도윤', '예린', '시우', '하은', '준서', '채원', '유진', '현우', '소율']
   var host = window.IG ? IG.get('host') : '민서'
   var myName = '지안', myChar = 'cat'
@@ -66,9 +66,23 @@ window.RES = (function () {
     var st = (mine.days[d] || {}).st
     if (st === 'ok' || st === 'part') cand.push(dayResult(d))
   }
-  cand.sort(function (x, y) { return y.score - x.score || y.ok.length - x.ok.length || x.d - y.d })
+  // 내가 O인 날을 먼저 (1위는 응답자 모두 되는 날이어야 하니까)
+  var myOk = function (r) { return (mine.days[r.d] || { st: 'ok' }).st === 'ok' ? 1 : 0 }
+  cand.sort(function (x, y) { return myOk(y) - myOk(x) || y.score - x.score || y.ok.length - x.ok.length || x.d - y.d })
   var top = cand.slice(0, 3)
   if (!top.length) return { top: null }
+  // 순위별 가능 인원: 1위 = 응답자 전원, 2위 = 응답자-1, 3위 = 응답자-2 (안 되는 사람은 뒤에서부터, 나는 B5 응답 그대로)
+  top.forEach(function (r, k) {
+    var meP = people.filter(function (p) { return p.me })[0]
+    var meSt = meP ? (mine.days[r.d] || { st: 'ok' }) : null
+    var rest = people.filter(function (p) { return !p.me })
+    var nOk = Math.max(0, people.length - k - (meSt && meSt.st !== 'ok' ? 1 : 0))
+    r.ok = []; r.part = []; r.no = []
+    if (meSt && meSt.st === 'ok') { r.ok.push(meP); nOk-- }
+    else if (meSt) r.part.push({ name: meP.name, ch: meP.ch, time: hours(meSt.from, meSt.to), from: meSt.from, to: meSt.to })
+    rest.forEach(function (p, i) { (i < nOk ? r.ok : r.no).push(p) })
+    r.ok.sort(function (a, b) { return people.indexOf(a) - people.indexOf(b) })
+  })
   function count(r) { return r.part.length ? '가능 ' + r.ok.length + ' · 부분 ' + r.part.length : '가능 ' + r.ok.length + '명' }
   var final = null
   try { final = localStorage.getItem('ieogallae:final') } catch (e) {}

@@ -929,6 +929,20 @@
     retext(/미응답: [^·|]*?$/, '미응답자: ' + nMiss + '명')
   }
 
+  // ---------- Top3 가능 인원 (B5 응답 없이 Stitch 예시 날짜로 볼 때) ----------
+  // 1위 = 응답자 전원, 2위 = 응답자-1, 3위 = 응답자-2. B5 응답이 있으면 results.js가 같은 규칙으로 채운다.
+  if ((id === 'c2' || id === 'c3') && !(window.RES && RES.top)) {
+    var nR = 6
+    try { nR = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+    nR = Math.ceil(nR * 0.7)
+    var tRows = id === 'c2' ? $$('section[aria-label="Top 3 일정"] > div')
+      : $$('input[name="c3-date"]').map(function (rd) { return rd.closest('label') || rd.parentElement })
+    tRows.forEach(function (row, k) {
+      var cnt = $$('span', row).filter(function (x) { return /^가능 \d/.test(text(x)) && !x.querySelector('span') })[0]
+      if (cnt) cnt.textContent = '가능 ' + Math.max(0, nR - k) + '명'
+    })
+  }
+
   // ---------- C3 만나는 시간, 미응답자 경고 ----------
   // 시간: A2 점심 12:00 / 저녁·상관없음 18:00. 고른 날짜에 부분 가능인 사람이 있으면 다 같이 되는 시간으로.
   //   직접 고친 값은 localStorage ieogallae:time 에 남고, 날짜를 바꾸면 다시 계산한다.
