@@ -107,7 +107,8 @@ window.CalRead = (function () {
         if (len >= minLen && n / len > 0.55) {
           var bg = sum / n
           for (var k = x0; k <= last; k++) {
-            var v = col[k] ? 255 : Math.max(0, Math.min(255, 255 - (lum[k] - bg) / (255 - bg) * 255))
+            // 칸 바탕과 밝기가 다를수록 진하게 (흰 글자든, 다크 모드를 뒤집어 생긴 검은 글자든)
+            var v = col[k] ? 255 : Math.max(0, Math.min(255, 255 - Math.abs(lum[k] - bg) / Math.max(bg, 255 - bg) * 255))
             var j = row + k * 4
             px[j] = px[j + 1] = px[j + 2] = v
           }
@@ -241,7 +242,24 @@ window.CalRead = (function () {
       if (r && Math.abs(w.yc - r.y) < hgt * 0.7) { r.ws.push(w); r.y = (r.y * (r.ws.length - 1) + w.yc) / r.ws.length }
       else rows.push({ y: w.yc, ws: [w] })
     })
-    rows.forEach(function (r, k) { r.ws.forEach(function (w) { w.k = k }) })
+    // 줄 번호(몇째 주): 날짜가 3개 이상 있는 줄 간격으로 정한다.
+    // 달력 안 "12월" 글자, 일정 속 "12시"·"11시" 같은 숫자가 따로 한 줄로 잡혀도 주 순서가 밀리지 않게,
+    // 그 간격에 맞지 않는 줄은 버린다.
+    var strong = rows.filter(function (r) { return r.ws.length >= 3 })
+    if (strong.length >= 2) {
+      var gaps = []
+      for (var gi = 1; gi < strong.length; gi++) gaps.push(strong[gi].y - strong[gi - 1].y)
+      var gmin = Math.min.apply(null, gaps)
+      var gap = median(gaps.map(function (d) { return d / Math.max(1, Math.round(d / gmin)) }))
+      rows = rows.filter(function (r) {
+        var n = (r.y - strong[0].y) / gap
+        if (Math.abs(n - Math.round(n)) > 0.2) return false
+        r.k = Math.round(n)
+        return true
+      })
+      rows.forEach(function (r) { r.ws.forEach(function (w) { w.k = r.k }) })
+      nums = [].concat.apply([], rows.map(function (r) { return r.ws }))
+    } else rows.forEach(function (r, k) { r.ws.forEach(function (w) { w.k = k }) })
 
     var best = null
     ;[first, (first + 6) % 7].forEach(function (off, si) { // 일요일 시작, 월요일 시작 둘 다 해보기

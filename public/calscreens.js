@@ -137,8 +137,15 @@
   // OCR이 글자 사이를 띄워 읽어도 걸리게 (글자 사이 공백 허용)
   function holiRe(chars) { return new RegExp(chars.join('\\s*'), 'ig') }
   // 5글자 이상 이름은 OCR이 한 글자 빼먹거나(크리스마), 잘못 읽거나(크리스바스), 더 읽어도(크리스마습스) 잡는다
-  function dropHolidays(t) {
+  // 날짜가 정해진 공휴일: 폰 달력은 칸이 좁아 이름이 잘려(크리스마… → "라스") 읽히기도 한다
+  var FIXED = { '1-1': '신정새해첫날', '3-1': '삼일절', '5-5': '어린이날', '6-6': '현충일', '8-15': '광복절',
+    '10-3': '개천절', '10-9': '한글날', '12-24': '크리스마스이브', '12-25': '크리스마스성탄절기독탄신일' }
+  function dropHolidays(t, day) {
     var s = String(t || '')
+    // 그 공휴일 날짜 칸에 짧은 부스러기만 있고, 그 글자 절반 이상이 공휴일 이름에 들어 있으면 공휴일로 본다
+    var fx = FIXED[M + '-' + day], bits = s.replace(/[^가-힣]/g, '')
+    if (fx && bits.length >= 1 && bits.length <= 3 && s.replace(/[^0-9A-Za-z가-힣]/g, '').length <= 4 &&
+      bits.split('').filter(function (c) { return fx.indexOf(c) >= 0 }).length * 2 >= bits.length) return ''
     HOLI.forEach(function (h) { s = s.replace(holiRe(h.split('').map(esc)), ' ') })
     HOLI_FUZZY.forEach(function (re) { s = s.replace(re, ' ') })
     var cut = s !== String(t || '')
@@ -171,7 +178,7 @@
     state = { key: key, ocrId: ocrId, days: {} }
     var read = ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
     for (var d = 1; d <= DAYS; d++) {
-      if (read) { var rt = dropHolidays(read[d]); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
+      if (read) { var rt = dropHolidays(read[d], d); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
       else if (!ocr && key === '2026-12') {
         // 캡처 없이 왔으면 Stitch 예시 그대로
         var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
