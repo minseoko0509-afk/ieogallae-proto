@@ -15,7 +15,7 @@ window.UT = (function () {
       text: '다시 당신은 주최자입니다. 친구들 응답이 모였으니 응답 현황을 보고, 가장 많은 사람이 가능한 날짜로 확정해주세요. 확정 후, 구글 캘린더 혹은 폰 캘린더에 일정을 등록하고, 최종 일정을 단톡방에 공유해주세요.' },
   ]
   // 기록을 받을 구글 시트 웹 앱 주소 (scripts/ut-sheet.gs). 비어 있으면 시트로 보내지 않고 CSV만 쓴다
-  var SHEET = ''
+  var SHEET = 'https://script.google.com/macros/s/AKfycbzAaDOqvT5ixal5NEJCk5A0R5W8qsJjwZ0Hjn_kra7vC1BkTkMfrqXWQu6SYjy_xpm0/exec'
   var SEQ_Q = '이 과제는 얼마나 쉬웠나요?'
   var RESULTS = ['성공', '도움 받고 성공', '실패']
 
