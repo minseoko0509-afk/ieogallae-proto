@@ -1205,6 +1205,23 @@
 
   // ---------- D1 캘린더 추가 ----------
   if (id === 'd1') {
+    // 버튼 글자: "폰 캘린더 (.ics)" → "폰 캘린더에 추가"
+    var phoneBtn = byText('폰 캘린더 (.ics)')
+    if (phoneBtn) { var pbs = phoneBtn.querySelector('span') || phoneBtn; pbs.textContent = '폰 캘린더에 추가' }
+    // "주도자에게만" 점선 칸은 없애고, 확정 수정·확정 취소 버튼만 더 작게 남긴다
+    var hostBox = $$('article').filter(function (a) { return /^주도자에게만/.test(text(a)) })[0]
+    if (hostBox) {
+      hostBox.className = 'w-full flex justify-center'
+      var cap = hostBox.querySelector('span'); if (cap && text(cap) === '주도자에게만') cap.remove()
+      var hg = hostBox.querySelector('.grid')
+      if (hg) {
+        hg.className = 'flex gap-gutter-sm'
+        $$('button', hg).forEach(function (hb) {
+          hb.className = 'min-h-[32px] px-gutter-md bg-surface border-[1.5px] border-border shadow-[2px_2px_0_#3B2A6B] text-on-surface flex items-center justify-center'
+          var hs = hb.querySelector('span'); if (hs) hs.className = 'font-caption text-caption-sm'
+        })
+      }
+    }
     var TITLE = IG.get('title')
     var tm = (MEET || '18:00').split(':'), t0 = +tm[0], t1 = t0 + 3
     var hms = function (h, m) { return 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00' }
@@ -1217,7 +1234,7 @@
       window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(TITLE) +
         '&dates=' + S + '/' + E + '&ctz=Asia/Seoul', '_blank')
     })
-    on(byText('폰 캘린더 (.ics)'), function () {
+    on(phoneBtn, function () {
       var ua = navigator.userAgent || ''
       var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
       var android = /Android/i.test(ua)
