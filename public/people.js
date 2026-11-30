@@ -39,7 +39,12 @@
   var low = need - 1 // 응답한 사람 수
   var high = need // C2부터는 70%를 넘긴 뒤 (6명이면 5명)
 
-  if (id === 'a4') eachText(function (s) { return s.replace(/(\d+)\/6 응답/, '$1/' + N + ' 응답') })
+  // A4: 주최자가 "내 일정도 넣기"로 일정을 넣고 돌아왔으면 1명 응답 (nav.js ieogallae:host-cal)
+  if (id === 'a4') {
+    var hostIn = false
+    try { hostIn = sessionStorage.getItem('ieogallae:host-cal') === 'done' } catch (e) {}
+    eachText(function (s) { return s.replace(/(\d+)\/6 응답/, function (m, a) { return (hostIn ? 1 : a) + '/' + N + ' 응답' }) })
+  }
 
   if (id === 'b1') {
     var r = low
