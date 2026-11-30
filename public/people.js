@@ -1,7 +1,8 @@
 // A1에서 정한 인원 수(N)를 뒤 화면에 반영한다.
 // 화면마다 상황(몇 명이 답했는지)은 Stitch 예시와 같은 흐름으로 맞춘다.
 //   70% 기준 need = ceil(N × 0.7)
-//   B1부터 끝까지 응답한 사람은 need-1명으로 같다 (5명이면 3명, 6명이면 4명)
+//   B1~C1은 응답한 사람이 need-1명 (5명이면 3명, 6명이면 4명)
+//   C0-K에서 마지막 친구가 답한 뒤(C1?open, C2부터 끝까지)는 need명 (6명이면 5명)
 //   N이 6이면 의자·칩 배치는 Stitch 그대로 두고 숫자만 맞춘다
 (function () {
   var id = document.body.getAttribute('data-screen')
@@ -36,7 +37,7 @@
     })
   }
   var low = need - 1 // 응답한 사람 수
-  var high = low
+  var high = need // C2부터는 70%를 넘긴 뒤 (6명이면 5명)
 
   if (id === 'a4') eachText(function (s) { return s.replace(/(\d+)\/6 응답/, '$1/' + N + ' 응답') })
 
@@ -88,10 +89,13 @@
     }
   }
 
+  // C0-K 카톡 링크로 다시 들어오면(/c1?open) 마지막 친구까지 답해 70%를 넘긴 상태
+  var OPEN = id === 'c1' && /[?&]open\b/.test(location.search)
+  if (OPEN) low = need
   if (id === 'c1') {
     eachText(function (s) { return s.replace(/응답 4 \/ 6/, '응답 ' + low + ' / ' + N) })
     var chips = $$('[aria-label="응답한 친구"]')[0]
-    if (chips && N !== 6) {
+    if (chips && (N !== 6 || OPEN)) {
       var tpl = $$(':scope > span', chips)
       chips.innerHTML = ''
       for (var c = 0; c < low; c++) {

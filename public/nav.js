@@ -22,7 +22,8 @@
     'b5-s': [['저장', 'b5']],
     'b5-t': [['알림 허용했어', 'back'], ['이메일로도 받을래', 'b5-n']],
     'b6': [['현황 보기', 'c1']],
-    'c1': [['수정', 'b5'], ['article div.absolute.inset-0 > div.rounded-full', 'c2']], // 자물쇠 → C2
+    // 자물쇠 칸: 아직 70% 전이면 3장(C0)으로, C0-K 카톡 링크로 다시 오면(?open) 열려서 C2로
+    'c1': [['수정', 'b5'], ['article div.absolute.inset-0', /[?&]open\b/.test(location.search) ? 'c2' : 'c0']],
     'c2': [['날짜 확정하기', 'c3']], // Top3 칸·달력 날짜를 누르면 뜨는 시트는 results.js
     'c2-s': [['이 날짜로 확정', 'c3']],
     'c3': [['확정할래', 'd1'], ['기다릴래', 'c2']], // 확정하기(미응답자 있으면 경고 모달)는 interact.js
@@ -31,7 +32,7 @@
     'd2': [], // 공유하기·링크 복사는 interact.js
   }
   // 버튼이 없는 화면은 아무 데나 누르면 넘어간다
-  var TAP = { 's0': 'l0', 'a0': 'a1', 'b0': 'b0-k' }
+  var TAP = { 's0': 'l0', 'a0': 'a1', 'b0': 'b0-k', 'c0': 'c0-k' }
 
   var id = document.body.getAttribute('data-screen')
   function go(to) {

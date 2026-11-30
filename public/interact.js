@@ -765,6 +765,37 @@
   // ---------- B6, C1 다시 공유 ----------
   if (id === 'b6' || id === 'c1') on(byText('다시 공유'), function () { share(this) })
 
+  // ---------- C1 자물쇠 칸 ----------
+  // 처음(70% 전): 칸을 누르면 3장(C0)으로 (nav.js)
+  // C0-K 카톡 링크로 다시 오면(/c1?open): 자물쇠가 열리고 멘트가 바뀌며, 누르면 C2 (nav.js)
+  if (id === 'c1') {
+    var lockBox = $$('article div.absolute.inset-0')[0]
+    if (lockBox) {
+      lockBox.style.cursor = 'pointer'
+      lockBox.setAttribute('role', 'button')
+      if (/[?&]open\b/.test(location.search)) {
+        var lockSvg = lockBox.querySelector('svg')
+        // 고리가 위로 빠지고 왼쪽 다리가 몸통에서 떨어진 열린 자물쇠 (같은 11×12 픽셀)
+        if (lockSvg) lockSvg.innerHTML =
+          '<rect x="3" y="0" width="5" height="1" fill="#3B2A6B"></rect>' +
+          '<rect x="2" y="1" width="1" height="2" fill="#3B2A6B"></rect>' +
+          '<rect x="8" y="1" width="1" height="4" fill="#3B2A6B"></rect>' +
+          '<rect x="1" y="5" width="9" height="6" fill="#FFE27A" stroke="#3B2A6B" stroke-width="1"></rect>' +
+          '<rect x="5" y="7" width="1" height="2" fill="#3B2A6B"></rect>'
+        var lockCircle = lockBox.querySelector('div.rounded-full')
+        if (lockCircle) {
+          lockCircle.style.background = '#FFE27A'
+          lockCircle.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches && lockCircle.animate(
+            [{ transform: 'scale(.6)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }],
+            { duration: 360, easing: 'steps(3, end)' })
+        }
+        var lockText = lockBox.querySelector('p')
+        if (lockText) lockText.textContent = '날짜 Top3 공개! 지금 바로 확인해봐.'
+        lockBox.setAttribute('aria-label', '날짜 Top3 보기')
+      }
+    }
+  }
+
   // ---------- C2 미응답자: 이름 대신 사람 수 ----------
   if (id === 'c2' || id === 'c2-s') {
     var nAll = 6
