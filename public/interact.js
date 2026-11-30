@@ -897,7 +897,7 @@
   }
   var N_ALL = 6
   try { N_ALL = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
-  var N_GO = Math.ceil(N_ALL * 0.7) - 1
+  var N_GO = Math.ceil(N_ALL * 0.7) // C2부터 응답 수와 같게 (6명이면 5명)
 
   // D1·D2 물범 그림: Stitch 그림 위쪽에 남은 흰 줄을 지운 그림으로
   if (id === 'd1' || id === 'd2') {
@@ -1002,52 +1002,22 @@
       } catch (e) {}
     })
 
-    // 공유하기: 카드 그림과 메시지를 함께 (카톡·인스타 등 폰 공유 창)
+    // 카톡 공유: 실제로 공유하지 않고, 주최자 폰 카톡 화면(D2-K)에서 카드와 메시지를 보낸다
     var shareBtn = $$('button', dlg).filter(function (b) { return /카톡 공유$/.test(text(b)) })[0]
-    if (shareBtn) {
-      var sLabel = $$('span', shareBtn).filter(function (s) { return text(s) === '카톡 공유' })[0]
-      if (sLabel) sLabel.textContent = '공유하기'
-      var sIcon = shareBtn.querySelector('.material-symbols-outlined')
-      if (sIcon) sIcon.textContent = 'share'
-      on(shareBtn, function () {
-        var msg = (msgBox ? msgBox.value : '').trim()
-        var ua = navigator.userAgent || ''
-        // 폰 공유 창으로 카드 그림 + 글을 같이 보낸다. 링크를 넣으면 카톡 등이 링크 공유로 바꿔 버려서 글만 넣는다.
-        var canFiles = false
-        try { canFiles = !!(cardFile && navigator.canShare && navigator.canShare({ files: [cardFile], text: msg })) } catch (e) {}
-        if (navigator.share && canFiles) {
-          navigator.share({ files: [cardFile], text: msg }).catch(function (e) {
-            if (e && e.name === 'AbortError') return
-            // 글을 같이 못 받는 앱이면 그림만 다시
-            navigator.share({ files: [cardFile] }).catch(function () { cardSheet(msg) })
-          })
-          return
-        }
-        // 카톡 안 브라우저는 그림 공유가 안 되니 폰 기본 브라우저로 이 화면을 다시 연다
-        if (/KAKAOTALK/i.test(ua)) {
-          toast('브라우저에서 다시 열게. 거기서 공유하기를 눌러줘!')
-          setTimeout(function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) }, 600)
-          return
-        }
-        cardSheet(msg)
-      })
-    }
-    var cardSheet = function (msg) {
-      if (msg) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(msg).catch(function () { legacyCopy(msg) }); else legacyCopy(msg) }
-      var ov = document.createElement('div')
-      ov.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px'
-      ov.className = 'bg-primary/40'
-      var box = document.createElement('div')
-      box.className = 'w-full bg-surface border-2 border-border shadow-[4px_4px_0_#3B2A6B] p-gutter-lg flex flex-col gap-gutter-md'
-      box.style.maxWidth = '358px'
-      var im = document.createElement('img'); im.src = cardImg.src; im.alt = '확정 카드'
-      im.className = 'w-full border-2 border-border'
-      var p = document.createElement('p'); p.className = 'font-body text-body-bold text-on-surface text-center'
-      p.textContent = '카드를 길게 눌러 저장하거나 공유해줘' + (msg ? '. 메시지는 복사해 뒀어!' : '')
-      box.appendChild(im); box.appendChild(p); ov.appendChild(box)
-      ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove() })
-      document.body.appendChild(ov)
-    }
+    on(shareBtn, function () {
+      var go = function () {
+        try {
+          if (cardImg.src) localStorage.setItem('ieogallae:final-card', cardImg.src)
+          localStorage.setItem('ieogallae:final-line', FINAL_LABEL + ' ' + (MEET || '18:00'))
+          localStorage.setItem('ieogallae:final-msg', (msgBox ? msgBox.value : '').trim())
+        } catch (e) {}
+        location.href = '/d2-k'
+      }
+      // 카드 그림이 아직이면 잠깐 기다렸다가
+      var tries = 0
+      var wait = function () { if (cardImg.src || tries++ > 15) go(); else setTimeout(wait, 100) }
+      wait()
+    })
     // 링크 복사: "복사됐습니다!" 알림
     var copyBtn = byText('링크 복사')
     var toast = function (msg) {
