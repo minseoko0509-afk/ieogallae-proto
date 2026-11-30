@@ -80,7 +80,7 @@ for (const dir of readdirSync(SRC)) {
 
 // Stitch에 없는, 직접 만든 화면(extra/<id>.html). 같은 스크립트를 붙이고, <!--LOGO-->에는 Stitch 로고를 넣는다
 const LOGO = (readFileSync(`${SRC}/b1_invite_landing/code.html`, 'utf8').match(/<svg viewBox="0 0 72 18"[\s\S]*?<\/svg>/) || [''])[0]
-const EXTRA = { 'b0': 'b1', 'b0-k': 'b1' } // 화면 ID: 목록에서 이 화면 바로 앞에 둔다
+const EXTRA = { 'a0': 'a1', 'b0': 'b1', 'b0-k': 'b1' } // 화면 ID: 목록에서 이 화면 바로 앞에 둔다
 for (const f of existsSync('extra') ? readdirSync('extra') : []) {
   const id = f.replace(/\.html$/, '')
   if (!(id in EXTRA)) continue

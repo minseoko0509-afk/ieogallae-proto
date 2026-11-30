@@ -4,7 +4,7 @@
 (function () {
   var LINKS = {
     's0': [],
-    'l0': [['약속 만들기', 'a1']],
+    'l0': [['약속 만들기', 'a0']],
     'a1': [['다음', 'a2']],
     'a2': [['다음', 'a3']],
     'a3': [], // 웹 푸시로 받기, 초대장 꾸미기는 interact.js에서 (알림 상태에 따라 갈 곳이 바뀜)
@@ -31,7 +31,7 @@
     'd2': [], // 공유하기·링크 복사는 interact.js
   }
   // 버튼이 없는 화면은 아무 데나 누르면 넘어간다
-  var TAP = { 's0': 'l0', 'b0': 'b0-k' }
+  var TAP = { 's0': 'l0', 'a0': 'a1', 'b0': 'b0-k' }
 
   var id = document.body.getAttribute('data-screen')
   function go(to) {
