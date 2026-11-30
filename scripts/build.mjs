@@ -5,6 +5,7 @@
 //   3. 버튼 연결용 /nav.js, 화면 안 동작용 /interact.js 추가
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, cpSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 
 const SRC = 'stitch'
 const OUT = 'dist'
@@ -59,6 +60,7 @@ for (const l of ['kor', 'eng']) {
 
 // 배포할 때마다 바뀌는 번호를 붙여, 폰 브라우저가 예전 스크립트를 그대로 쓰지 않게 한다
 const V = Date.now().toString(36)
+const FIXED_IMG = { '4db2a307': '/chars/rabbit.png', b04381f4: '/chars/seal.png' }
 const list = []
 for (const dir of readdirSync(SRC)) {
   const file = `${SRC}/${dir}/code.html`
@@ -72,6 +74,8 @@ for (const dir of readdirSync(SRC)) {
     .replace(/<script id="tailwind-config">[\s\S]*?<\/script>/, '')
     .replace(/class="([^"]*)" data-stitch-vh="([^"]*)===([^"]*)"/g, (m, cls, from, to) =>
       `class="${cls.split(' ').map((c) => (c === from ? to : c)).join(' ')}"`)
+    // 토끼·물범 그림: Stitch에 박힌 그림은 위쪽에 하얀 줄(배경 찌꺼기)이 남아 있어, 지운 /chars 그림으로 바꾼다
+    .replace(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g, (m, b) => FIXED_IMG[createHash('md5').update(b).digest('hex').slice(0, 8)] || m)
     .replace('<body', `<body data-screen="${id}"`)
     .replace('</body>', '<script src="/people.js?v=' + V + '"></script>\n<script src="/me.js?v=' + V + '"></script>\n<script src="/settings.js?v=' + V + '"></script>\n<script src="/calread.js?v=' + V + '"></script>\n<script src="/calscreens.js?v=' + V + '"></script>\n<script src="/results.js?v=' + V + '"></script>\n<script src="/interact.js?v=' + V + '"></script>\n<script src="/decorate.js?v=' + V + '"></script>\n<script src="/nav.js?v=' + V + '"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
