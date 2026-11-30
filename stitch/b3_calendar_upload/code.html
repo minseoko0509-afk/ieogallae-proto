@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B3 Calendar upload — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">B3</span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="뒤로 가기" class="min-w-[44px] min-h-[44px] rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+          </button>
+        </div>
+        <span class="w-9"></span>
+      </header>
+
+      <main class="flex flex-col gap-gutter-lg">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">
+          월간 달력 캡처 1~3장 올려줘
+        </h1>
+
+        <section class="grid grid-cols-3 gap-gutter-sm" aria-label="달력 캡처 업로드 슬롯">
+          <div class="relative h-[108px] rounded bg-surface-subtle border-[1.5px] border-primary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <button type="button" aria-label="12월 캡처 삭제" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-caption text-caption-sm">×</button>
+            <span class="material-symbols-outlined text-[22px] text-on-surface-subtle mb-1" aria-hidden="true">image</span>
+            <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle">12월 캡처</span>
+          </div>
+
+          <button type="button" class="h-[108px] rounded bg-surface border-[1.5px] border-dashed border-border flex items-center justify-center">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">+ 추가</span>
+          </button>
+
+          <button type="button" class="h-[108px] rounded bg-surface border-[1.5px] border-dashed border-border flex items-center justify-center">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">+ 추가</span>
+          </button>
+        </section>
+
+        <div class="w-full h-[148px] rounded-lg bg-surface-subtle border-[1.5px] border-border flex items-center justify-center px-gutter-lg text-center">
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle">[예시: 월간 캘린더 캡처 화면]</span>
+        </div>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="filled" class="w-full rounded bg-surface-subtle border-[1.5px] border-border p-gutter-lg flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-subtle mt-0.5" aria-hidden="true">lock</span>
+          <p data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle text-balance">
+            캡처는 분석 후 바로 지워. 읽은 일정 내용은 너만 볼 수 있어
+          </p>
+        </article>
+      </main>
+    </div>
+
+    <footer class="pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-sm">
+      <button data-component-id="button-pixel" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+        <span data-design-text-token="body-bold" class="font-body text-body-bold">분석하기</span>
+      </button>
+      <div class="flex justify-center">
+        <button type="button" class="min-h-[44px] px-gutter-lg flex items-center justify-center underline underline-offset-4 text-on-surface">
+          <span data-design-text-token="body-md" class="font-body text-body-md">캘린더 안 써요</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

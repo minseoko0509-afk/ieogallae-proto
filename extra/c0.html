@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C0 다시 주최자 관점 — 이어갈래?</title>
+<link rel="stylesheet" href="/tw.css?v=__V__">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 마지막 플로우로 바뀌는 사이 화면: 다시 주최자가 결과를 보고 확정·공유 */
+  html, body { margin: 0; height: 100%; }
+  body { background: #3B2A6B; color: #fff; font-family: "Noto Sans KR", sans-serif; }
+  .wrap { min-height: 100vh; min-height: 100dvh; max-width: 430px; margin: 0 auto; box-sizing: border-box;
+    padding: 48px 20px 40px; display: flex; flex-direction: column; align-items: center; }
+  /* 픽셀 점 배경 */
+  body { background-image: radial-gradient(#56429a 1.5px, transparent 1.5px); background-size: 16px 16px; }
+  .steps { display: flex; gap: 6px; width: 100%; }
+  .step { flex: 1; text-align: center; font-size: 12px; line-height: 18px; padding: 6px 0; border: 2px solid #fff;
+    background: #3B2A6B; color: #b9aee0; }
+  .step b { display: block; font-size: 11px; font-weight: 700; }
+  .step.done { background: #6B5B95; color: #fff; border-color: #b9aee0; }
+  .step.now { background: #FFE27A; color: #3B2A6B; box-shadow: 3px 3px 0 #FF5FA2; }
+  .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #3B2A6B; background: #FF5FA2; padding: 4px 10px;
+    box-shadow: 3px 3px 0 #fff; }
+  .card { width: 100%; box-sizing: border-box; background: #F4EEFF; color: #3B2A6B; border: 3px solid #fff;
+    box-shadow: 6px 6px 0 #FF5FA2; padding: 28px 20px 24px; text-align: center; }
+  .card h1 { margin: 0; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.5px; }
+  .card p { margin: 10px 0 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #6B5B95; word-break: keep-all; }
+  .crew { display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin-top: 22px; }
+  .crew img { width: 52px; height: 52px; image-rendering: pixelated; object-fit: contain; }
+  .crew img.me { width: 64px; height: 64px; }
+  .switch { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #fff; }
+  .switch span { padding: 4px 8px; border: 2px solid #b9aee0; color: #b9aee0; }
+  .switch span.on { border-color: #FFE27A; color: #FFE27A; }
+  .switch i { font-style: normal; color: #FFE27A; letter-spacing: -2px; }
+  .hint { margin-top: 28px; font-size: 13px; color: #FFE27A; animation: ig-blink 1.2s steps(1, end) infinite; }
+  .logo svg { width: 108px; height: 27px; }
+  @keyframes ig-blink { 50% { opacity: 0; } }
+  @keyframes ig-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .crew img { animation: ig-bob 1s steps(1, end) infinite; }
+  .crew img:nth-child(2n) { animation-delay: .5s; }
+  @media (prefers-reduced-motion: reduce) { .hint, .crew img { animation: none; } }
+</style>
+</head>
+<body>
+<main class="wrap" aria-label="다시 주최자 관점으로 바뀜">
+  <div class="steps" aria-label="진행 단계">
+    <div class="step done"><b>1</b>약속 만들기</div>
+    <div class="step done"><b>2</b>응답하기</div>
+    <div class="step now" aria-current="step"><b>3</b>확정하기</div>
+  </div>
+  <div class="mid">
+    <span class="tag">CHAPTER 3</span>
+    <div class="card">
+      <h1>확정하기</h1>
+      <p>다시 주최자 입장이야.<br>친구들 응답이 다 모였대!<br>날짜를 정하고 공유해볼까?</p>
+      <div class="crew" aria-hidden="true">
+        <img src="/chars/duck.png" alt="">
+        <img src="/chars/sheep.png" alt="">
+        <img class="me" src="/chars/bbiru.png" alt="">
+        <img src="/chars/penguin.png" alt="">
+        <img src="/chars/rabbit.png" alt="">
+      </div>
+    </div>
+    <div class="switch" aria-hidden="true"><span>참여자</span><i>▶▶</i><span class="on">주최자</span></div>
+  </div>
+  <p class="hint">화면을 눌러서 계속 ▶</p>
+</main>
+</body></html>

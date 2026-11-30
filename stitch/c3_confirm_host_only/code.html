@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C3 Confirm (host only) — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col gap-section px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">C3</span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="뒤로 가기" class="min-w-[44px] min-h-[44px] rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+          </button>
+        </div>
+        <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface">주도자 전용</span>
+      </header>
+
+      <main class="flex flex-col gap-gutter-lg">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">언제로 확정할까?</h1>
+
+        <div class="flex flex-col gap-gutter-sm" role="radiogroup" aria-label="Top 3 날짜 선택">
+          <label class="min-h-[48px] w-full bg-surface border-2 border-primary shadow-[2px_2px_0_#3B2A6B] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs bg-yellow border-[1.5px] border-border text-on-surface shadow-[2px_2px_0_#3B2A6B]"><svg width="14" height="10" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="1" y="1" width="1" height="1" fill="#3B2A6B"></rect>
+                  <rect x="4" y="0" width="1" height="2" fill="#3B2A6B"></rect>
+                  <rect x="7" y="1" width="1" height="1" fill="#3B2A6B"></rect>
+                  <rect x="1" y="2" width="7" height="3" fill="#FF5FA2"></rect>
+                  <rect x="1" y="5" width="7" height="1" fill="#3B2A6B"></rect>
+                </svg><span data-design-text-token="caption-sm" class="font-caption text-caption-sm tabular-nums">1위</span></span>
+                <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 20일 (일)</span>
+              </div>
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 5명</span>
+            </div>
+            <input type="radio" name="c3-date" checked class="w-5 h-5 border-2 border-primary text-primary focus:ring-0">
+          </label>
+
+          <label class="min-h-[48px] w-full bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="caption-sm" class="font-caption text-caption-sm px-gutter-sm py-gutter-xs bg-surface-subtle border-[1.5px] border-border text-on-surface-subtle shadow-[2px_2px_0_#3B2A6B] tabular-nums">2위</span>
+                <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 19일 (토)</span>
+              </div>
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 4 · 부분 1</span>
+            </div>
+            <input type="radio" name="c3-date" class="w-5 h-5 border-2 border-border text-primary focus:ring-0">
+          </label>
+
+          <label class="min-h-[48px] w-full bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="caption-sm" class="font-caption text-caption-sm px-gutter-sm py-gutter-xs bg-surface border-[1.5px] border-border text-on-surface shadow-[2px_2px_0_#3B2A6B] tabular-nums">3위</span>
+                <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 26일 (토)</span>
+              </div>
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 3 · 부분 2</span>
+            </div>
+            <input type="radio" name="c3-date" class="w-5 h-5 border-2 border-border text-primary focus:ring-0">
+          </label>
+        </div>
+
+        <label class="w-full flex flex-col gap-gutter-xs">
+          <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface">만나는 시간</span>
+          <input type="text" value="18:00" class="w-full min-h-[44px] px-gutter-md py-2 bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+        </label>
+
+        <button data-component-id="button-pixel" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+          <span data-design-text-token="body-bold" class="font-body text-body-bold">확정하기</span>
+        </button>
+      </main>
+    </div>
+
+    <!-- Second variant: warning modal -->
+    <section class="bg-primary/40 p-gutter-lg flex flex-col gap-gutter-sm" aria-label="미응답자 경고 모달 변형">
+      <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface px-gutter-sm py-gutter-xs bg-surface border-[1.5px] border-border self-start">C3 경고 모달</span>
+
+      <div role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" class="w-full bg-surface border-2 border-border shadow-[4px_4px_0_#3B2A6B] p-gutter-xl flex flex-col gap-gutter-lg">
+        <h2 data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface text-balance">
+          아직 수빈이 답 안 했어. 그래도 확정할까?
+        </h2>
+
+        <footer class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-sm py-2 bg-surface text-on-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] flex items-center justify-center">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold">기다릴래</span>
+          </button>
+          <button type="button" class="min-h-[44px] px-gutter-sm py-2 bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),3px_3px_0_#3B2A6B] flex items-center justify-center">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold">확정할래</span>
+          </button>
+        </footer>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

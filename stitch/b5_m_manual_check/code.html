@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B5-M Manual check — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">B5-M</span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="뒤로 가기" class="min-w-[44px] min-h-[44px] rounded flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+          </button>
+        </div>
+        <span class="w-9"></span>
+      </header>
+
+      <main class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">
+            전부 되는 걸로 해뒀어. 안 되는 날만 콕 찍어줘
+          </h1>
+          <p data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface">
+            탭: 불가 ✕ 토글 · 길게 누르기: 부분 가능
+          </p>
+        </div>
+
+        <section data-component-id="card-calendar-filled" data-component-type="card" data-component-variant="filled" class="w-full rounded-2xl bg-surface-subtle border-[1.5px] border-border p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-center py-gutter-xs">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">2026년 12월</span>
+          </div>
+
+          <div class="grid grid-cols-7 text-center gap-1">
+            <span class="font-caption text-caption-sm text-on-surface py-1">일</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">월</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">화</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">수</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">목</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">금</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">토</span>
+
+            <span></span>
+            <span></span>
+            <button type="button" aria-label="12월 1일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">1</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 2일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">2</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 3일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">3</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 4일 불가" class="h-11 rounded-xl bg-surface-subtle border-[1.5px] border-border/40 flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-muted">4</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="#FF5FA2" stroke-width="2.8" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" aria-label="12월 5일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">5</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+
+            <button type="button" aria-label="12월 6일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">6</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 7일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">7</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 8일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">8</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 9일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">9</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 10일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">10</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 11일 불가" class="h-11 rounded-xl bg-surface-subtle border-[1.5px] border-border/40 flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-muted">11</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="#FF5FA2" stroke-width="2.8" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" aria-label="12월 12일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">12</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+
+            <button type="button" aria-label="12월 13일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">13</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 14일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">14</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 15일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">15</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 16일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">16</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 17일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">17</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 18일 불가" class="h-11 rounded-xl bg-surface-subtle border-[1.5px] border-border/40 flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-muted">18</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="#FF5FA2" stroke-width="2.8" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" aria-label="12월 19일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">19</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+
+            <button type="button" aria-label="12월 20일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">20</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 21일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">21</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 22일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">22</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 23일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">23</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 24일 불가" class="h-11 rounded-xl bg-surface-subtle border-[1.5px] border-border/40 flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-muted">24</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="#FF5FA2" stroke-width="2.8" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" aria-label="12월 25일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">25</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 26일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">26</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+
+            <button type="button" aria-label="12월 27일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">27</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 28일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">28</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 29일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">29</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 30일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">30</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <button type="button" aria-label="12월 31일 가능" class="h-11 rounded-xl bg-surface border-[1.5px] border-border flex flex-col items-center justify-center gap-0.5">
+              <span class="font-caption text-caption-sm leading-none tabular-nums text-on-surface">31</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#FFFFFF" stroke="#7B5CD6" stroke-width="2.6"></circle></svg>
+            </button>
+            <span></span>
+            <span></span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pt-gutter-lg pb-gutter-xs">
+      <button data-component-id="button-pixel" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+        <span data-design-text-token="body-bold" class="font-body text-body-bold">제출</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

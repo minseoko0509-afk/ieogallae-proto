@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C2 Tentative result (70%+) — 이어갈래?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7B5CD6',
+        'on-primary': '#FFFFFF',
+        'deep-purple': '#3B2A6B',
+        'on-deep-purple': '#FFFFFF',
+        'surface': '#F4EEFF',
+        'on-surface': '#3B2A6B',
+        'surface-subtle': '#FFFFFF',
+        'on-surface-subtle': '#3B2A6B',
+        'border': '#3B2A6B',
+        'muted': '#6B5B95',
+        'pink': '#FF5FA2',
+        'yellow': '#FFE27A',
+        'on-yellow': '#3B2A6B',
+      },
+      borderRadius: {
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'caption': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-bold': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'caption-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between">
+        <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle px-gutter-sm py-gutter-xs rounded-sm bg-surface-subtle border-[1.5px] border-border">C2</span>
+        <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface">연말 방어회 모임</span>
+        <span class="w-9"></span>
+      </header>
+
+      <main class="flex flex-col gap-gutter-md">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="filled" class="w-full bg-surface-subtle border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-lg py-gutter-md flex items-center justify-between">
+          <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface-subtle tabular-nums">응답 5 / 6</span>
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-subtle">미응답: 수빈</span>
+        </article>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm px-gutter-sm py-gutter-xs bg-yellow border-[1.5px] border-border text-on-yellow shadow-[2px_2px_0_#3B2A6B]">잠정 결과</span>
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface">더 답하면 순위가 바뀔 수 있어</span>
+        </div>
+
+        <section data-component-id="card-calendar" data-component-type="card" data-component-variant="outlined" class="w-full rounded-2xl bg-surface border-[1.5px] border-border p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-center">
+            <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">2026년 12월</span>
+          </div>
+
+          <div class="grid grid-cols-7 text-center gap-1">
+            <span class="font-caption text-caption-sm text-on-surface py-1">일</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">월</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">화</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">수</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">목</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">금</span>
+            <span class="font-caption text-caption-sm text-on-surface py-1">토</span>
+
+            <span></span><span></span>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">1</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">2</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">3</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">4</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">5</div>
+
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">6</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">7</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">8</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">9</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">10</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">11</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">12</div>
+
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">13</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">14</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">15</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">16</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">17</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">18</div>
+            <div class="h-10 rounded-xl bg-primary text-on-primary flex flex-col items-center justify-center gap-0.5"><span class="font-caption text-caption-sm leading-none tabular-nums">19</span><span class="px-1 py-0 bg-surface-subtle border border-border text-on-surface-subtle font-caption text-[9px] leading-tight">2위</span></div>
+
+            <div class="h-10 rounded-xl bg-primary text-on-primary flex flex-col items-center justify-center gap-0.5"><span class="font-caption text-caption-sm leading-none tabular-nums">20</span><span class="inline-flex items-center gap-0.5 px-1 py-0 bg-yellow border border-border text-on-surface font-caption text-[9px] leading-tight"><svg width="7" height="5" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="1" height="1" fill="#3B2A6B"></rect><rect x="4" y="0" width="1" height="2" fill="#3B2A6B"></rect><rect x="7" y="1" width="1" height="1" fill="#3B2A6B"></rect><rect x="1" y="2" width="7" height="3" fill="#FF5FA2"></rect><rect x="1" y="5" width="7" height="1" fill="#3B2A6B"></rect></svg>1위</span></div>
+            <div class="h-10 flex items-center justify-center font-caption text-caption-sm tabular-nums">21</div>
+            <div class="h-10 flex items-center justify-center font-caption text-caption-sm tabular-nums">22</div>
+            <div class="h-10 flex items-center justify-center font-caption text-caption-sm tabular-nums">23</div>
+            <div class="h-10 flex items-center justify-center font-caption text-caption-sm tabular-nums">24</div>
+            <div class="h-10 flex items-center justify-center font-caption text-caption-sm tabular-nums">25</div>
+            <div class="h-10 rounded-xl bg-primary text-on-primary flex flex-col items-center justify-center gap-0.5"><span class="font-caption text-caption-sm leading-none tabular-nums">26</span><span class="px-1 py-0 bg-surface border border-border text-on-surface font-caption text-[9px] leading-tight">3위</span></div>
+
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">27</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">28</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">29</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">30</div>
+            <div class="h-9 flex items-center justify-center font-caption text-caption-sm tabular-nums">31</div>
+            <span></span><span></span>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-gutter-sm" aria-label="Top 3 일정">
+          <div class="w-full min-h-[48px] bg-surface border-2 border-primary shadow-[2px_2px_0_#3B2A6B] px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs bg-yellow border-[1.5px] border-border text-on-surface shadow-[2px_2px_0_#3B2A6B]"><svg width="14" height="10" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="1" width="1" height="1" fill="#3B2A6B"></rect>
+                <rect x="4" y="0" width="1" height="2" fill="#3B2A6B"></rect>
+                <rect x="7" y="1" width="1" height="1" fill="#3B2A6B"></rect>
+                <rect x="1" y="2" width="7" height="3" fill="#FF5FA2"></rect>
+                <rect x="1" y="5" width="7" height="1" fill="#3B2A6B"></rect>
+              </svg><span data-design-text-token="caption-sm" class="font-caption text-caption-sm tabular-nums">1위</span></span>
+              <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 20일 (일)</span>
+            </div>
+            <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 5명</span>
+          </div>
+
+          <div class="w-full min-h-[48px] bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm px-gutter-sm py-gutter-xs bg-surface-subtle border-[1.5px] border-border text-on-surface-subtle shadow-[2px_2px_0_#3B2A6B] tabular-nums">2위</span>
+              <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 19일 (토)</span>
+            </div>
+            <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 4 · 부분 1</span>
+          </div>
+
+          <div class="w-full min-h-[48px] bg-surface border-2 border-border shadow-[2px_2px_0_#3B2A6B] px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="caption-sm" class="font-caption text-caption-sm px-gutter-sm py-gutter-xs bg-surface border-[1.5px] border-border text-on-surface shadow-[2px_2px_0_#3B2A6B] tabular-nums">3위</span>
+              <span data-design-text-token="body-bold" class="font-body text-body-bold text-on-surface tabular-nums">12월 26일 (토)</span>
+            </div>
+            <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface tabular-nums">가능 3 · 부분 2</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pt-gutter-md pb-gutter-xs">
+      <button data-component-id="button-pixel" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">
+        <span data-design-text-token="body-bold" class="font-body text-body-bold">날짜 확정하기</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UT 모드 — 이어갈래?</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #3B2A6B; color: #3B2A6B; font-family: "Noto Sans KR", sans-serif; }
+  main { max-width: 390px; margin: 0 auto; padding: 24px 16px 40px; box-sizing: border-box; }
+  .card { background: #F4EEFF; border: 3px solid #3B2A6B; box-shadow: 6px 6px 0 #FF5FA2; padding: 20px 16px; margin-bottom: 20px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1px; background: #FFE27A; border: 2px solid #3B2A6B; padding: 2px 8px; }
+  h1 { margin: 12px 0 6px; font-size: 24px; line-height: 32px; }
+  h2 { margin: 0 0 10px; font-size: 18px; }
+  p { margin: 0 0 10px; font-size: 15px; line-height: 24px; word-break: keep-all; }
+  .muted { font-size: 13px; color: #6B5B95; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 4px; }
+  input { width: 100%; box-sizing: border-box; min-height: 48px; border: 2px solid #3B2A6B; background: #fff; font: 700 18px "Noto Sans KR", sans-serif; padding: 0 12px; color: #3B2A6B; }
+  .btn { display: block; width: 100%; min-height: 52px; margin-top: 14px; border: 2px solid #3B2A6B; background: #7B5CD6; color: #fff; font: 700 16px "Noto Sans KR", sans-serif; box-shadow: 3px 3px 0 #3B2A6B; cursor: pointer; }
+  .btn.sub { background: #fff; color: #3B2A6B; }
+  .btn.warn { background: #fff; color: #C2185B; border-color: #C2185B; box-shadow: 3px 3px 0 #C2185B; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #3B2A6B; }
+  ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 22px; }
+  ol li { margin-bottom: 6px; }
+  .p { border-top: 2px dashed #b9aee0; padding-top: 10px; margin-top: 10px; }
+  .p:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .p b { font-size: 16px; }
+  .t { font-size: 13px; line-height: 20px; margin: 6px 0 0; }
+  .t .r { display: inline-block; min-width: 54px; font-weight: 700; }
+  .ok { color: #2E7D32; } .help { color: #B26A00; } .no { color: #C2185B; }
+  .stuck { color: #C2185B; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <section class="card" id="start">
+    <span class="tag">UT 모드</span>
+    <h1>사용성 테스트 시작</h1>
+    <p>참가자 번호를 확인하고 시작을 누르면 이전 입력이 지워지고 과제 1부터 시작해요.</p>
+    <label for="pid">참가자 번호</label>
+    <input id="pid" autocomplete="off">
+    <p class="muted" style="margin-top:12px">과제 순서</p>
+    <ol id="tasks"></ol>
+    <button type="button" class="btn" id="go">시작 ▶</button>
+    <p class="muted" style="margin-top:12px">세 과제가 끝나면 기록이 구글 시트에 자동으로 저장돼요.</p>
+  </section>
+
+  <section class="card hidden" id="cont">
+    <span class="tag">진행 중</span>
+    <h1 id="cont-h"></h1>
+    <p>진행 중이던 테스트가 있어요.</p>
+    <button type="button" class="btn" id="resume">이어서 하기 ▶</button>
+    <button type="button" class="btn sub" id="drop">이 참가자 버리고 새로 시작</button>
+  </section>
+
+  <section class="card hidden" id="res">
+    <span class="tag">결과</span>
+    <h1 id="res-h">기록</h1>
+    <p class="muted" id="sheet"></p>
+    <div id="list"></div>
+    <button type="button" class="btn warn" id="clear">기록 모두 지우기</button>
+  </section>
+</main>
+<script src="/ut.js?v=__V__"></script>
+<script>
+(function () {
+  var U = window.UT
+  var all = U.load(U.ALL) || []
+  var cur = U.load()
+  function $(s) { return document.querySelector(s) }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+
+  function nextPid() {
+    var n = 0
+    all.forEach(function (S) { var m = /(\d+)/.exec(S.pid || ''); if (m) n = Math.max(n, +m[1]) })
+    return 'P' + (n + 1)
+  }
+  $('#pid').value = nextPid()
+  $('#tasks').innerHTML = U.TASKS.map(function (T) { return '<li><b>' + T.id + ' ' + esc(T.name) + '</b> · ' + esc(T.who) + '</li>' }).join('')
+
+  $('#go').addEventListener('click', function () {
+    var pid = $('#pid').value.trim() || nextPid()
+    U.resetPrototype()
+    U.save({ pid: pid, cur: 0, phase: 'intro', tasks: {}, startedAt: Date.now() })
+    location.href = '/' + U.TASKS[0].start
+  })
+
+  // 진행 중인 참가자가 있으면 이어서 하기
+  if (cur && cur.phase && cur.phase !== 'done') {
+    $('#cont').classList.remove('hidden')
+    $('#cont-h').textContent = cur.pid + ' · ' + U.TASKS[cur.cur].id
+    $('#resume').addEventListener('click', function () {
+      var T = U.TASKS[cur.cur], t = (cur.tasks || {})[T.id] || {}
+      var last = t.screens && t.screens.length ? t.screens[t.screens.length - 1].s : T.start
+      location.href = '/' + (cur.phase === 'intro' ? T.start : last)
+    })
+    $('#drop').addEventListener('click', function () { localStorage.removeItem(U.KEY); location.reload() })
+  }
+
+  // 끝난 참가자 기록
+  if (all.length) {
+    $('#res').classList.remove('hidden')
+    $('#res-h').textContent = '기록 · ' + all.length + '명'
+    $('#start').classList.add('hidden') // 참가자 폰마다 한 번씩 하므로 끝난 뒤에는 시작 칸을 숨긴다
+    $('#list').innerHTML = all.map(function (S) {
+      return '<div class="p"><b>' + esc(S.pid) + '</b>' + U.TASKS.map(function (T) {
+        var t = (S.tasks || {})[T.id] || {}, m = U.summary(t)
+        var cls = t.result === '성공' ? 'ok' : t.result === '실패' ? 'no' : 'help'
+        return '<p class="t"><span class="r">' + T.id + '</span><span class="' + cls + '">' + esc(t.result || '안 함') + '</span>' +
+          (m.sec != null ? ' · ' + m.sec + '초' : '') + (t.seq ? ' · SEQ ' + t.seq : '') +
+          (t.fixed ? '<br>B5에서 고친 날짜: ' + t.fixed.length + '개' + (t.fixed.length ? ' (' + t.fixed.join(', ') + '일)' : '') : '') +
+          (m.stuck.length ? '<br><span class="stuck">막힘: ' + esc(m.stuck.join(', ')) + '</span>' : '') +
+          (t.memo ? '<br>메모: ' + esc(t.memo) : '') + '</p>'
+      }).join('') + '</div>'
+    }).join('')
+  }
+
+  // 끝난 기록은 구글 시트로 바로 보낸다 (안 된 건 다음에 /ut를 열 때 다시 보낸다)
+  function sheetMsg(st) {
+    var left = (U.load(U.ALL) || []).filter(function (S) { return !S.sent }).length
+    $('#sheet').textContent = st === 'off' ? '' : st === 'fail' ? '구글 시트로 못 보냈어요. 인터넷 연결 후 이 화면을 다시 열면 다시 보내요. (' + left + '명 남음)' : left ? '구글 시트로 보내는 중…' : '모든 기록이 구글 시트에 저장됐어요.'
+  }
+  if (all.length) { sheetMsg(U.hasSheet() ? 'wait' : 'off'); U.sendSheet(sheetMsg) }
+
+  // 두 번 눌러야 지워진다 (실수 방지)
+  var armed = false
+  $('#clear').addEventListener('click', function () {
+    if (!armed) { armed = true; this.textContent = '한 번 더 누르면 지워져요'; return }
+    localStorage.removeItem(U.ALL); localStorage.removeItem(U.KEY); location.reload()
+  })
+})()
+</script>
+</body>
+</html>

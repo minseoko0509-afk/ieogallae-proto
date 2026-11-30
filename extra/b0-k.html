@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B0-K 친구 폰 카톡 — 이어갈래?</title>
+<link rel="stylesheet" href="/tw.css?v=__V__">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 친구 폰(아이폰 18 Pro)에 카톡 대화창이 뜬 모습을 픽셀 스타일로 */
+  html, body { margin: 0; height: 100%; }
+  body { background: #F4EEFF; color: #3B2A6B; font-family: "Noto Sans KR", sans-serif;
+    background-image: radial-gradient(#e2d8fb 1.5px, transparent 1.5px); background-size: 16px 16px; }
+  .wrap { min-height: 100vh; min-height: 100dvh; max-width: 430px; margin: 0 auto; box-sizing: border-box;
+    padding: 20px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .top { font-size: 12px; font-weight: 700; color: #3B2A6B; display: flex; gap: 8px; align-items: center; }
+  .top span { background: #FFE27A; border: 2px solid #3B2A6B; padding: 2px 8px; box-shadow: 2px 2px 0 #3B2A6B; }
+
+  /* 폰 테두리: 모서리를 계단처럼 깎아서 픽셀 느낌 */
+  .phone { position: relative; width: 100%; max-width: 340px; flex: 1; min-height: 560px; max-height: 720px;
+    background: #3B2A6B; padding: 12px; box-sizing: border-box; display: flex;
+    clip-path: polygon(0 24px, 6px 24px, 6px 12px, 12px 12px, 12px 6px, 24px 6px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 6px, calc(100% - 12px) 6px, calc(100% - 12px) 12px, calc(100% - 6px) 12px, calc(100% - 6px) 24px, 100% 24px,
+      100% calc(100% - 24px), calc(100% - 6px) calc(100% - 24px), calc(100% - 6px) calc(100% - 12px), calc(100% - 12px) calc(100% - 12px), calc(100% - 12px) calc(100% - 6px), calc(100% - 24px) calc(100% - 6px), calc(100% - 24px) 100%,
+      24px 100%, 24px calc(100% - 6px), 12px calc(100% - 6px), 12px calc(100% - 12px), 6px calc(100% - 12px), 6px calc(100% - 24px), 0 calc(100% - 24px)); }
+  .side { position: absolute; width: 4px; background: #6B5B95; }
+  .screen { position: relative; flex: 1; min-width: 0; background: #C9D8EA; display: flex; flex-direction: column; overflow: hidden;
+    clip-path: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px,
+      100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%,
+      12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)); }
+  .status { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+    font-size: 13px; font-weight: 700; background: #C9D8EA; }
+  .island { position: absolute; left: 50%; top: 8px; width: 84px; height: 22px; margin-left: -42px; background: #120c22; }
+  .sig { display: flex; align-items: flex-end; gap: 2px; }
+  .sig i { display: block; width: 3px; background: #3B2A6B; }
+  .bat { width: 22px; height: 10px; border: 2px solid #3B2A6B; position: relative; box-sizing: border-box; }
+  .bat:before { content: ""; position: absolute; left: 1px; top: 1px; bottom: 1px; width: 70%; background: #3B2A6B; }
+  .bat:after { content: ""; position: absolute; right: -5px; top: 2px; width: 2px; height: 3px; background: #3B2A6B; }
+
+  .head { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 10px; background: #C9D8EA;
+    border-bottom: 2px dashed #9fb3cc; }
+  .head .back { font-size: 18px; font-weight: 700; width: 20px; cursor: pointer; }
+  .head .room { font-size: 15px; font-weight: 700; flex: 1; }
+  .head .icons { display: flex; gap: 10px; }
+  .head .icons i { display: block; width: 14px; height: 14px; border: 2px solid #3B2A6B; box-sizing: border-box; }
+  .head .icons i:last-child { border: 0; background:
+    linear-gradient(#3B2A6B 0 0) 0 1px / 14px 2px no-repeat, linear-gradient(#3B2A6B 0 0) 0 6px / 14px 2px no-repeat, linear-gradient(#3B2A6B 0 0) 0 11px / 14px 2px no-repeat; }
+
+  .chat { flex: 1; overflow-y: auto; padding: 12px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .day { align-self: center; font-size: 11px; color: #fff; background: rgba(59, 42, 107, .45); padding: 2px 10px; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; align-items: flex-start; }
+  .av { width: 38px; height: 38px; flex: none; background: #A9C1DA; border: 2px solid #3B2A6B; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .av svg { display: block; width: 34px; height: 34px; }
+  .av img { width: 34px; height: 34px; image-rendering: pixelated; object-fit: contain; }
+  .who { font-size: 12px; margin: 0 0 4px; }
+  .msgs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .line { display: flex; align-items: flex-end; gap: 4px; }
+  .time { font-size: 10px; color: #5a6c86; white-space: nowrap; }
+  .bub { background: #fff; border: 2px solid #3B2A6B; box-shadow: 2px 2px 0 #3B2A6B; padding: 7px 10px; font-size: 14px;
+    line-height: 20px; max-width: 190px; word-break: keep-all; }
+  .card { display: block; width: 200px; background: #fff; border: 2px solid #3B2A6B; box-shadow: 3px 3px 0 #3B2A6B;
+    text-decoration: none; color: inherit; cursor: pointer; }
+  .card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #3B2A6B; }
+  .og { position: relative; width: 196px; height: 103px; overflow: hidden; border-bottom: 2px solid #3B2A6B; background: #FFE27A; }
+  .og iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 630px; border: 0; transform: scale(.16333); transform-origin: 0 0;
+    pointer-events: none; }
+  .card .txt { padding: 8px 10px 4px; }
+  .card .t { font-size: 13px; font-weight: 700; line-height: 18px; }
+  .card .d { font-size: 12px; line-height: 17px; color: #6B5B95; margin-top: 2px; word-break: keep-all; }
+  .card .u { font-size: 11px; color: #7B5CD6; text-decoration: underline; padding: 0 10px 8px; word-break: break-all; }
+  .card .go { display: block; text-align: center; border-top: 2px solid #3B2A6B; font-size: 13px; font-weight: 700; padding: 7px 0;
+    background: #FFE27A; }
+  .tap { font-size: 11px; color: #FF5FA2; font-weight: 700; margin: 4px 0 0 2px; animation: ig-blink 1.2s steps(1, end) infinite; }
+
+  .input { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; background: #fff; border-top: 2px solid #3B2A6B; }
+  .input b { width: 22px; height: 22px; border: 2px solid #3B2A6B; box-sizing: border-box; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; line-height: 1; }
+  .input span { flex: 1; height: 26px; background: #F4EEFF; border: 2px solid #3B2A6B; box-sizing: border-box; }
+  .homebar { flex: none; height: 18px; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .homebar i { width: 96px; height: 4px; background: #3B2A6B; }
+  @keyframes ig-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tap { animation: none; } }
+
+  /* 카톡이 실제로 오는 것처럼: 들어오면 말풍선이 차례로 뿅 */
+  .wait { display: none !important; }
+  .arrive { animation: ig-in .24s steps(3, end); }
+  @keyframes ig-in { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 60% { transform: translateY(-2px) scale(1.03); opacity: 1; } 100% { transform: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>참여자 관점</span>친구 폰에 카톡이 왔어</div>
+  <div class="phone" role="img" aria-label="친구의 아이폰 18 Pro 화면">
+    <i class="side" style="left:0;top:110px;height:34px"></i>
+    <i class="side" style="left:0;top:156px;height:54px"></i>
+    <i class="side" style="right:0;top:150px;height:76px"></i>
+    <div class="screen">
+      <div class="island"></div>
+      <div class="status">
+        <span class="clock">4:11</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
+          <span class="bat"></span>
+        </span>
+      </div>
+      <div class="head">
+        <span class="back" aria-label="뒤로">&lt;</span>
+        <span class="room">칭구들 <span class="cnt" style="color:#6B5B95;font-weight:500">6</span></span>
+        <span class="icons" aria-hidden="true"><i></i><i></i></span>
+      </div>
+      <div class="chat">
+        <span class="day">2026년 11월 30일 월요일</span>
+        <div class="row" data-at="700">
+          <div class="av" aria-label="기본 프로필"><svg viewBox="0 0 12 12" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="#A9C1DA"/><g fill="#fff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/></g></svg></div>
+          <div class="msgs">
+            <p class="who">지안</p>
+            <div class="line"><div class="bub">올해 가기 전에 한 번 봐야지!<br>언제 돼?</div><span class="time clock-t">오후 4:11</span></div>
+          </div>
+        </div>
+        <div class="row" data-at="1700">
+          <div class="av" aria-label="기본 프로필"><svg viewBox="0 0 12 12" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="#A9C1DA"/><g fill="#fff"><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/></g></svg></div>
+          <div class="msgs">
+            <p class="who">민서</p>
+            <div class="line">
+              <a class="card" href="/b1" aria-label="초대장 열기">
+                <div class="og"><iframe src="/og-1" title="초대장 카드" tabindex="-1" loading="eager"></iframe></div>
+                <div class="txt">
+                  <div class="t">연말 방어회 모임 · 이어갈래</div>
+                  <div class="d ig-invite-msg">우리 이어갈래? 되는 날 알려줘!</div>
+                </div>
+                <div class="u">ieogallae-proto.vercel.app/b1</div>
+                <span class="go">초대장 열기 ▶</span>
+              </a>
+              <span class="time">&nbsp;</span>
+            </div>
+            <div class="line" data-at="2500"><div class="bub ig-invite-line">민서가 연말 방어회 모임에 초대했어! 되는 날 체크해줘~</div><span class="time clock-t">오후 4:11</span></div>
+            <p class="tap" data-at="3100">▲ 초대장을 눌러서 열기</p>
+          </div>
+        </div>
+      </div>
+      <div class="input" aria-hidden="true"><b>+</b><span></span><b>#</b></div>
+      <div class="homebar" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  // 지금 시각을 폰 시계에
+  var d = new Date(), h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2)
+  document.querySelector('.clock').textContent = (h % 12 || 12) + ':' + m
+  document.querySelectorAll('.clock-t').forEach(function (t) { t.textContent = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + m })
+  try { document.querySelector('.cnt').textContent = +localStorage.getItem('ieogallae:n') || 6 } catch (e) {}
+  var WK = '일월화수목금토'
+  document.querySelector('.day').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WK[d.getDay()] + '요일'
+  // A3-C에서 고친 초대 멘트
+  try { var msg = localStorage.getItem('ieogallae:msg'); if (msg) document.querySelector('.ig-invite-msg').textContent = msg } catch (e) {}
+  document.querySelector('.back').addEventListener('click', function () { history.back() })
+
+  // 말풍선을 하나씩 (data-at: 들어온 뒤 몇 ms에)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-at]'), function (el) {
+    el.classList.add('wait')
+    setTimeout(function () {
+      el.classList.remove('wait'); el.classList.add('arrive')
+      var c = document.querySelector('.chat'); c.scrollTop = c.scrollHeight
+    }, +el.getAttribute('data-at'))
+  })
+})()
+</script>
+</body></html>
