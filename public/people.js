@@ -145,6 +145,10 @@
         : '모두 답했어. 이 날짜로 확정할까?')
     })
   }
-  if (id === 'c3-d') eachText(function (s) { return s.replace(/응답 4 \/ 6/, '응답 ' + low + ' / ' + N) })
+  // C3-D 마감 경고: C2와 같은 응답 수(high)
+  if (id === 'c3-d') eachText(function (s) {
+    return s.replace(/응답 4 \/ 6/, '응답 ' + high + ' / ' + N)
+      .replace(/마감됐는데 4명만 답했어\./, high < N ? '마감됐는데 ' + high + '명만 답했어.' : '마감됐는데 모두 답했어.')
+  })
   if (id === 'd1') eachText(function (s) { return s.replace(/참석 5 \/ 6/, '참석 ' + high + ' / ' + N) })
 })()
