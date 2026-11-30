@@ -14,7 +14,7 @@ window.UT = (function () {
     { id: 'T3', name: '확정·공유', who: '주최자', start: 'c1',
       text: '다시 당신은 주최자입니다. 친구들 응답이 모였으니 응답 현황을 보고, 가장 많은 사람이 가능한 날짜로 확정해주세요. 확정 후, 구글 캘린더 혹은 폰 캘린더에 일정을 등록하고, 최종 일정을 단톡방에 공유해주세요.' },
   ]
-  // 기록을 받을 구글 시트 웹 앱 주소 (scripts/ut-sheet.gs). 비어 있으면 시트로 보내지 않고 CSV만 쓴다
+  // 기록을 받을 구글 시트 웹 앱 주소 (scripts/ut-sheet.gs). 비어 있으면 시트로 보내지 않는다
   var SHEET = 'https://script.google.com/macros/s/AKfycbzAaDOqvT5ixal5NEJCk5A0R5W8qsJjwZ0Hjn_kra7vC1BkTkMfrqXWQu6SYjy_xpm0/exec'
   var SEQ_Q = '이 과제는 얼마나 쉬웠나요?'
   var RESULTS = ['성공', '도움 받고 성공', '실패']
@@ -63,7 +63,7 @@ window.UT = (function () {
     return days.sort(function (x, y) { return x - y })
   }
 
-  function csvRows(sessions) {
+  function sheetRows(sessions) {
     var head = ['참가자', '과제', '결과', '시간(초)', 'SEQ', '막힌 화면', '메모', '탭 수', '헛탭 수', '뒤로 가기', '화면 순서', '시작 시각', 'B5 고친 날짜 수', '고친 날짜']
     var rows = [head]
     sessions.forEach(function (S) {
@@ -81,7 +81,7 @@ window.UT = (function () {
     var all = load(ALL) || []
     var todo = all.filter(function (S) { return !S.sent })
     if (!SHEET || !todo.length) return done && done(SHEET ? 'none' : 'off')
-    var rows = csvRows(todo).slice(1).map(function (r, i) { var S = todo[Math.floor(i / TASKS.length)]; return r.concat(S.pid + '-' + (S.startedAt || '')) })
+    var rows = sheetRows(todo).slice(1).map(function (r, i) { var S = todo[Math.floor(i / TASKS.length)]; return r.concat(S.pid + '-' + (S.startedAt || '')) })
     fetch(SHEET, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows: rows }) })
       .then(function () {
         var now = load(ALL) || []
@@ -90,13 +90,8 @@ window.UT = (function () {
       })
       .catch(function () { done && done('fail') })
   }
-  function csv(sessions) {
-    return '﻿' + csvRows(sessions).map(function (r) {
-      return r.map(function (c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c }).join(',')
-    }).join('\n')
-  }
 
-  var api = { KEY: KEY, ALL: ALL, TASKS: TASKS, SCENE: SCENE, load: load, save: save, resetPrototype: resetPrototype, summary: summary, csv: csv, csvRows: csvRows, sendSheet: sendSheet, hasSheet: function () { return !!SHEET }, label: label }
+  var api = { KEY: KEY, ALL: ALL, TASKS: TASKS, SCENE: SCENE, load: load, save: save, resetPrototype: resetPrototype, summary: summary, sheetRows: sheetRows, sendSheet: sendSheet, hasSheet: function () { return !!SHEET }, label: label }
 
   var id = document.body.getAttribute('data-screen')
   var S = load()

@@ -43,7 +43,7 @@
     <p class="muted" style="margin-top:12px">과제 순서</p>
     <ol id="tasks"></ol>
     <button type="button" class="btn" id="go">시작 ▶</button>
-    <p class="muted" style="margin-top:12px">기록은 이 폰(브라우저)에만 남아요. 테스트가 다 끝나면 아래에서 CSV로 내려받아 주세요.</p>
+    <p class="muted" style="margin-top:12px">세 과제가 끝나면 기록이 구글 시트에 자동으로 저장돼요.</p>
   </section>
 
   <section class="card hidden" id="cont">
@@ -59,7 +59,6 @@
     <h1 id="res-h">기록</h1>
     <p class="muted" id="sheet"></p>
     <div id="list"></div>
-    <button type="button" class="btn" id="csv">CSV 내려받기</button>
     <button type="button" class="btn warn" id="clear">기록 모두 지우기</button>
   </section>
 </main>
@@ -123,14 +122,6 @@
     $('#sheet').textContent = st === 'off' ? '' : st === 'fail' ? '구글 시트로 못 보냈어요. 인터넷 연결 후 이 화면을 다시 열면 다시 보내요. (' + left + '명 남음)' : left ? '구글 시트로 보내는 중…' : '모든 기록이 구글 시트에 저장됐어요.'
   }
   if (all.length) { sheetMsg(U.hasSheet() ? 'wait' : 'off'); U.sendSheet(sheetMsg) }
-
-  $('#csv').addEventListener('click', function () {
-    var blob = new Blob([U.csv(all)], { type: 'text/csv;charset=utf-8' })
-    var a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = 'ieogallae-ut-' + new Date().toISOString().slice(0, 10) + '.csv'
-    document.body.appendChild(a); a.click(); a.remove()
-  })
 
   // 두 번 눌러야 지워진다 (실수 방지)
   var armed = false
