@@ -102,7 +102,7 @@
   if (all.length) {
     $('#res').classList.remove('hidden')
     $('#res-h').textContent = '기록 · ' + all.length + '명'
-    if (cur && cur.phase === 'done') $('#start').parentNode.insertBefore($('#res'), $('#start'))
+    $('#start').classList.add('hidden') // 참가자 폰마다 한 번씩 하므로 끝난 뒤에는 시작 칸을 숨긴다
     $('#list').innerHTML = all.map(function (S) {
       return '<div class="p"><b>' + esc(S.pid) + '</b>' + U.TASKS.map(function (T) {
         var t = (S.tasks || {})[T.id] || {}, m = U.summary(t)
