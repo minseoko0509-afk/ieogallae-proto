@@ -77,14 +77,14 @@ for (const dir of readdirSync(SRC)) {
     // 토끼·물범 그림: Stitch에 박힌 그림은 위쪽에 하얀 줄(배경 찌꺼기)이 남아 있어, 지운 /chars 그림으로 바꾼다
     .replace(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g, (m, b) => FIXED_IMG[createHash('md5').update(b).digest('hex').slice(0, 8)] || m)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', '<script src="/people.js?v=' + V + '"></script>\n<script src="/me.js?v=' + V + '"></script>\n<script src="/settings.js?v=' + V + '"></script>\n<script src="/calread.js?v=' + V + '"></script>\n<script src="/calscreens.js?v=' + V + '"></script>\n<script src="/results.js?v=' + V + '"></script>\n<script src="/interact.js?v=' + V + '"></script>\n<script src="/decorate.js?v=' + V + '"></script>\n<script src="/nav.js?v=' + V + '"></script>\n</body>')
+    .replace('</body>', '<script src="/people.js?v=' + V + '"></script>\n<script src="/me.js?v=' + V + '"></script>\n<script src="/settings.js?v=' + V + '"></script>\n<script src="/calread.js?v=' + V + '"></script>\n<script src="/calscreens.js?v=' + V + '"></script>\n<script src="/results.js?v=' + V + '"></script>\n<script src="/interact.js?v=' + V + '"></script>\n<script src="/decorate.js?v=' + V + '"></script>\n<script src="/nav.js?v=' + V + '"></script>\n<script src="/ut.js?v=' + V + '"></script>\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }
 
 // Stitch에 없는, 직접 만든 화면(extra/<id>.html). 같은 스크립트를 붙이고, <!--LOGO-->에는 Stitch 로고를 넣는다
 const LOGO = (readFileSync(`${SRC}/b1_invite_landing/code.html`, 'utf8').match(/<svg viewBox="0 0 72 18"[\s\S]*?<\/svg>/) || [''])[0]
-const EXTRA = { 'a0': 'a1', 'a4-k': 'b1', 'b0': 'b1', 'b0-k': 'b1', 'c0': 'c2', 'c0-k': 'c2', 'd2-k': 'og-1' } // 화면 ID: 목록에서 이 화면 바로 앞에 둔다
+const EXTRA = { 'a0': 'a1', 'a4-k': 'b1', 'b0': 'b1', 'b0-k': 'b1', 'c0': 'c2', 'c0-k': 'c2', 'd2-k': 'og-1', 'ut': 's0' } // 화면 ID: 목록에서 이 화면 바로 앞에 둔다
 for (const f of existsSync('extra') ? readdirSync('extra') : []) {
   const id = f.replace(/\.html$/, '')
   if (!(id in EXTRA)) continue
@@ -94,7 +94,7 @@ for (const f of existsSync('extra') ? readdirSync('extra') : []) {
     .replace(/__V__/g, V)
     .split('<!--LOGO-->').join(LOGO)
     .replace('<body', `<body data-screen="${id}"`)
-    .replace('</body>', ['people', 'me', 'settings', 'interact', 'nav'].map((n) => '<script src="/' + n + '.js?v=' + V + '"></script>').join('\n') + '\n</body>')
+    .replace('</body>', (id === 'ut' ? [] : ['people', 'me', 'settings', 'interact', 'nav', 'ut']).map((n) => '<script src="/' + n + '.js?v=' + V + '"></script>').join('\n') + '\n</body>')
   writeFileSync(`${OUT}/${id}.html`, html)
   list.push({ id, title })
 }
