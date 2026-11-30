@@ -907,14 +907,14 @@
         if (lockText) lockText.textContent = '날짜 Top3 공개! 지금 바로 확인해봐.'
         lockBox.setAttribute('aria-label', '날짜 Top3 보기')
       } else {
-        // 아직 잠긴 C1: 맨 아래 "약속 일정 등록하기" 버튼 → 3장(C0) (nav.js). 모양은 C2 "날짜 확정하기" 버튼 그대로
+        // 아직 잠긴 C1: 맨 아래 "일정 등록 끝내기" 버튼 → 3장(C0) (nav.js). 모양은 C2 "날짜 확정하기" 버튼 그대로
         var page = lockBox.closest('main') && lockBox.closest('main').parentElement
         if (page) {
           var foot = document.createElement('footer')
           foot.className = 'pt-gutter-md pb-gutter-xs'
           foot.style.marginTop = 'auto'
           foot.innerHTML = '<button type="button" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-primary text-on-primary border-2 border-border shadow-[inset_0_2px_0_rgba(255,255,255,0.28),4px_4px_0_#3B2A6B] flex items-center justify-center">' +
-            '<span class="font-body text-body-bold">약속 일정 등록하기 ▶</span></button>'
+            '<span class="font-body text-body-bold">일정 등록 끝내기 ▶</span></button>'
           page.appendChild(foot)
         }
       }
