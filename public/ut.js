@@ -62,16 +62,26 @@ window.UT = (function () {
     })
     return days.sort(function (x, y) { return x - y })
   }
+  // B5에서 "?" 배지(확인 필요)가 떴던 날짜
+  function b5Unsure() {
+    var b5; try { b5 = JSON.parse(localStorage.getItem('ieogallae:b5')) } catch (e) {}
+    if (!b5 || !b5.orig) return null
+    return Object.keys(b5.orig).filter(function (d) { return b5.orig[d] && b5.orig[d].chk }).map(Number).sort(function (x, y) { return x - y })
+  }
 
   function sheetRows(sessions) {
-    var head = ['참가자', '과제', '결과', '시간(초)', 'SEQ', '막힌 화면', '메모', '탭 수', '헛탭 수', '뒤로 가기', '화면 순서', '시작 시각', 'B5 고친 날짜 수', '고친 날짜']
+    // 15번째 칸은 기록 ID (시트에서 겹침 막기용). 확인 필요 칸은 그 뒤에 붙인다 (Apps Script는 그대로)
+    var head = ['참가자', '과제', '결과', '시간(초)', 'SEQ', '막힌 화면', '메모', '탭 수', '헛탭 수', '뒤로 가기', '화면 순서', '시작 시각', 'B5 고친 날짜 수', '고친 날짜',
+      '기록 ID', '확인 필요 날짜 수', '확인 필요 중 고친 수']
     var rows = [head]
     sessions.forEach(function (S) {
       TASKS.forEach(function (T) {
         var t = (S.tasks || {})[T.id] || {}, m = summary(t)
         rows.push([S.pid, T.id, t.result || (t.t0 ? '' : '안 함'), m.sec == null ? '' : m.sec, t.seq || '', m.stuck.join(' / '), t.memo || '',
           t.taps || 0, t.dead || 0, t.back || 0, m.path.join(' > '), t.t0 ? new Date(t.t0).toLocaleString('ko-KR') : '',
-          t.fixed ? t.fixed.length : '', t.fixed ? t.fixed.map(function (d) { return d + '일' }).join(', ') : ''])
+          t.fixed ? t.fixed.length : '', t.fixed ? t.fixed.map(function (d) { return d + '일' }).join(', ') : '',
+          S.pid + '-' + (S.startedAt || ''),
+          t.unsure ? t.unsure.length : '', t.unsure && t.fixed ? t.unsure.filter(function (d) { return t.fixed.indexOf(d) >= 0 }).length : ''])
       })
     })
     return rows
@@ -81,7 +91,7 @@ window.UT = (function () {
     var all = load(ALL) || []
     var todo = all.filter(function (S) { return !S.sent })
     if (!SHEET || !todo.length) return done && done(SHEET ? 'none' : 'off')
-    var rows = sheetRows(todo).slice(1).map(function (r, i) { var S = todo[Math.floor(i / TASKS.length)]; return r.concat(S.pid + '-' + (S.startedAt || '')) })
+    var rows = sheetRows(todo).slice(1)
     fetch(SHEET, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows: rows }) })
       .then(function () {
         var now = load(ALL) || []
@@ -214,7 +224,7 @@ window.UT = (function () {
     if (S.phase !== 'run') return
     var r = rec()
     r.t1 = Date.now(); r.result = result
-    if (task().id === 'T2') { var fx = b5Changes(); if (fx) r.fixed = fx }
+    if (task().id === 'T2') { var fx = b5Changes(); if (fx) r.fixed = fx; var un = b5Unsure(); if (un) r.unsure = un }
     S.phase = 'seq'; save(S)
     var b = document.querySelector('.ut-tab'); if (b) b.remove()
     seq()
