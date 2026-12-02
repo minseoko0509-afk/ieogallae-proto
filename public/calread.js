@@ -383,6 +383,14 @@ window.CalRead = (function () {
         return str + (i === 0 ? '' : gap < (w.y1 - w.y0) * 0.5 ? '' : ' ') + w.t
       }, '')
     })
+    // 확인 필요한 날짜 (B5 "?" 배지용, 위 글자 결과는 바꾸지 않는다)
+    //   low 알아볼 수 없는 글자이거나 OCR 확신도가 낮음 · bar 글자 없이 막대만 있음 · clip 캡처 가장자리에 칸이 잘림
+    var unsure = {}
+    Object.keys(out).forEach(function (d) {
+      var ws = out[d], t = txt[d].replace(/\s+/g, '')
+      var conf = ws.reduce(function (s, w) { return s + w.c }, 0) / ws.length
+      if (!/[가-힣]{2}|[A-Za-z]{3}|\d{1,2}:\d{2}|\d{1,2}시/.test(t) || conf < 60) unsure[d] = 'low'
+    })
     // 여러 날에 걸친 일정 막대: 막대가 칸의 절반 이상 지나가는 날짜는 모두 일정 있음.
     // 글자는 막대 안에서 읽힌 것(보통 첫날 칸)을 그대로 쓰고, 없으면 '일정 있음'
     ;(pg.bars || []).forEach(function (b) {
@@ -402,6 +410,7 @@ window.CalRead = (function () {
         .sort(function (a, b) { return a.x0 - b.x0 }).map(function (w) { return w.t }).join(' ').replace(/[^0-9A-Za-z가-힣:~\-./() ]/g, '').trim()
       var label = inside || '일정 있음'
       span.forEach(function (d) {
+        if (!inside && !txt[d]) unsure[d] = 'bar'
         if (!txt[d]) txt[d] = label
         else if (txt[d].indexOf(label) < 0 && !inside) return
         else if (txt[d].indexOf(label) < 0) txt[d] += ' ' + label
@@ -412,8 +421,11 @@ window.CalRead = (function () {
     for (var d = 1; d <= days; d++) {
       var idx = d + off - 1
       cells[d] = [(left + (idx % 7) * colW) / pg.w, (top + Math.floor(idx / 7) * rowH) / pg.h, colW / pg.w, rowH / pg.h]
+      var cx = left + (idx % 7) * colW, cy = top + Math.floor(idx / 7) * rowH
+      var vis = Math.max(0, Math.min(cx + colW, pg.w) - Math.max(cx, 0)) * Math.max(0, Math.min(cy + rowH, pg.h) - Math.max(cy, 0)) / (colW * rowH)
+      if (vis < 0.85) unsure[d] = 'clip'
     }
-    return { found: inl.length, days: txt, cells: cells, sure: !why, why: why, monday: off !== first }
+    return { found: inl.length, days: txt, cells: cells, sure: !why, why: why, monday: off !== first, unsure: unsure }
   }
   // 그 달 캡처인지: 캡처에 달이 적혀 있으면 그 달만, 안 적혀 있으면 칸 위치로만 판단
   function pageFor(pg, year, month) {
@@ -433,6 +445,22 @@ window.CalRead = (function () {
     })
     return all
   }
+  // 확인 필요한 날짜 → { 날짜: 'low' | 'bar' | 'clip' }
+  // analyze가 쓰는 캡처(그 달, 칸 위치 확실)만 본다. 칸이 잘린 날짜는 다른 캡처에 온전히 찍혀 있으면 빼준다
+  function unsure(pages, year, month) {
+    var bad = {}, whole = {}
+    ;(pages || []).forEach(function (pg) {
+      var r = pageFor(pg, year, month)
+      if (!r || !r.sure) return
+      Object.keys(r.cells).forEach(function (d) {
+        var u = r.unsure[d]
+        if (u !== 'clip') whole[d] = 1
+        if (u && (!bad[d] || bad[d] === 'clip')) bad[d] = u
+      })
+    })
+    Object.keys(bad).forEach(function (d) { if (bad[d] === 'clip' && whole[d]) delete bad[d] })
+    return bad
+  }
   // 캡처마다 날짜 칸 위치 → [{ sure, cells: { 날짜: [x, y, w, h] }, other, why }]
   function align(pages, year, month) {
     return (pages || []).map(function (pg) {
@@ -443,5 +471,5 @@ window.CalRead = (function () {
     })
   }
 
-  return { saveCaps: saveCaps, loadCaps: loadCaps, clearCaps: clearCaps, snapshot: snapshot, read: read, guessMonth: guessMonth, analyze: analyze, align: align }
+  return { saveCaps: saveCaps, loadCaps: loadCaps, clearCaps: clearCaps, snapshot: snapshot, read: read, guessMonth: guessMonth, analyze: analyze, unsure: unsure, align: align }
 })()

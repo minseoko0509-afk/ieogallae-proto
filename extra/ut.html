@@ -110,6 +110,7 @@
         return '<p class="t"><span class="r">' + T.id + '</span><span class="' + cls + '">' + esc(t.result || '안 함') + '</span>' +
           (m.sec != null ? ' · ' + m.sec + '초' : '') + (t.seq ? ' · SEQ ' + t.seq : '') +
           (t.fixed ? '<br>B5에서 고친 날짜: ' + t.fixed.length + '개' + (t.fixed.length ? ' (' + t.fixed.join(', ') + '일)' : '') : '') +
+          (t.unsure ? '<br>확인 필요 날짜: ' + t.unsure.length + '개, 그중 고친 날짜: ' + t.unsure.filter(function (d) { return (t.fixed || []).indexOf(d) >= 0 }).length + '개' : '') +
           (m.stuck.length ? '<br><span class="stuck">막힘: ' + esc(m.stuck.join(', ')) + '</span>' : '') +
           (t.memo ? '<br>메모: ' + esc(t.memo) : '') + '</p>'
       }).join('') + '</div>'

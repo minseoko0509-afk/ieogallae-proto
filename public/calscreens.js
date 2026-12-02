@@ -140,15 +140,32 @@
   // 5글자 이상 이름은 OCR이 한 글자 빼먹거나(크리스마), 잘못 읽거나(크리스바스), 더 읽어도(크리스마습스) 잡는다
   // 날짜가 정해진 공휴일: 폰 달력은 칸이 좁아 이름이 잘려(크리스마… → "라스") 읽히기도 한다
   var FIXED = { '1-1': '신정새해첫날', '3-1': '삼일절', '5-5': '어린이날', '6-6': '현충일', '8-15': '광복절',
-    '10-3': '개천절', '10-9': '한글날', '12-24': '크리스마스이브', '12-25': '크리스마스성탄절기독탄신일' }
-  function dropHolidays(t, day) {
+    '10-3': '개천절', '10-9': '한글날', '12-24': '크리스마스이브', '12-25': '크리스마스성탄절기독탄신일', '12-31': '섣달그믐날' }
+  var holiGuess = false // 마지막 dropHolidays에서 공휴일 이름과 비슷한 글자(정확히 같지 않은)를 뺐는지 (공휴일 날짜가 아닌 칸)
+  var holiOnly = false // 마지막 dropHolidays에서 그 날짜 공휴일 이름 조각만 있어서 비웠는지 (확인 필요 아님)
+  // low: 그 칸 글자를 OCR이 거의 못 읽었는지 (CalRead.unsure의 low)
+  function dropHolidays(t, day, low) {
     var s = String(t || '')
-    // 그 공휴일 날짜 칸에 짧은 부스러기만 있고, 그 글자 절반 이상이 공휴일 이름에 들어 있으면 공휴일로 본다
-    var fx = FIXED[M + '-' + day], bits = s.replace(/[^가-힣]/g, '')
-    if (fx && bits.length >= 1 && bits.length <= 3 && s.replace(/[^0-9A-Za-z가-힣]/g, '').length <= 4 &&
-      bits.split('').filter(function (c) { return fx.indexOf(c) >= 0 }).length * 2 >= bits.length) return ''
+    holiGuess = false; holiOnly = false
+    // 공휴일 날짜 칸: 폰 달력은 칸이 좁아 이름이 잘린다 (크리스마… → "크러스", "그리스", "라스").
+    // 낱말마다 봐서, 3글자 이하이고 절반 이상이 그 공휴일 이름 글자면 공휴일 조각으로 뺀다.
+    // 남는 게 숫자 한두 자리·기호뿐이면 공휴일만 있는 칸 → 비운다 (가능).
+    // 글자를 거의 못 읽은 칸(low)이면 영문 부스러기(Qasr 등)도 뺀다. 이때는 확인 필요 배지가 그대로 남는다.
+    var fx = FIXED[M + '-' + day]
+    if (fx) {
+      var hit = false, rest = s.split(/[\s·]+/).filter(function (tk) {
+        var al = tk.replace(/[^0-9A-Za-z가-힣]/g, ''), bits = tk.replace(/[^가-힣]/g, '')
+        if (!al) return false
+        if (bits.length >= 1 && bits.length <= 3 && al.length <= 4 &&
+          bits.split('').filter(function (c) { return fx.indexOf(c) >= 0 }).length * 2 >= bits.length) { hit = true; return false }
+        if (/^\d{1,2}$/.test(al)) return false
+        if (low && /^[A-Za-z]+$/.test(al)) return false
+        return true
+      })
+      if ((hit || low) && !rest.length) { holiOnly = hit; return '' }
+    }
     HOLI.forEach(function (h) { s = s.replace(holiRe(h.split('').map(esc)), ' ') })
-    HOLI_FUZZY.forEach(function (re) { s = s.replace(re, ' ') })
+    HOLI_FUZZY.forEach(function (re) { var s2 = s.replace(re, ' '); if (s2 !== s) holiGuess = true; s = s2 })
     var cut = s !== String(t || '')
     s = s.replace(/\s+/g, ' ').replace(/^[\s·,./()\-]+|[\s·,./()\-]+$/g, '')
     if (TERMS.indexOf(s.replace(/\s+/g, '')) >= 0) return ''
@@ -178,8 +195,16 @@
   if (!state || !state.days || state.key !== key || (ocr && state.ocrId !== ocrId)) {
     state = { key: key, ocrId: ocrId, days: {} }
     var read = ocr && ocr.none ? {} : ocr && !ocr.failed ? CalRead.analyze(ocr.pages, Y, M) : null
+    // 확실하지 않은 날짜: 칸에 "?" 배지 (chk). 날짜를 눌러 저장하면 없어진다
+    var unsure = read && !ocr.none ? CalRead.unsure(ocr.pages, Y, M) : {}
     for (var d = 1; d <= DAYS; d++) {
-      if (read) { var rt = dropHolidays(read[d], d); state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' } }
+      if (read) {
+        var rt = dropHolidays(read[d], d, unsure[d] === 'low')
+        state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' }
+        // 공휴일 이름 조각만 있던 칸은 확인 필요 아님 (그 칸이 잘린 경우만 남긴다)
+        var why = holiOnly && unsure[d] !== 'clip' ? null : unsure[d] || (holiGuess ? 'holi' : null)
+        if (why) state.days[d].chk = why
+      }
       else if (!ocr && key === '2026-12') {
         // 캡처 없이 왔으면 Stitch 예시 그대로
         var b = cellsNow[d - 1], st = b.getAttribute('aria-label').replace(/^12월 \d+일 /, '')
@@ -245,7 +270,11 @@
     '.ig-cmp .ig-cell.has-cap .ig-num{visibility:hidden}' +
     '.ig-cmp .ig-cap{opacity:1;mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}' +
     '.ig-cmp-btn{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
-    '.ig-cmp-btn[aria-pressed="true"]{background:#7B5CD6;color:#fff}'
+    '.ig-cmp-btn[aria-pressed="true"]{background:#7B5CD6;color:#fff}' +
+    // 확인 필요한 날짜: 칸 오른쪽 위 노란 "?" 배지 (원본 비교 중에는 숨김)
+    '.ig-chk{position:absolute;top:1px;right:1px;z-index:2;width:14px;height:14px;border-radius:9999px;background:#FFE27A;border:1.5px solid #3B2A6B;' +
+    'color:#3B2A6B;font:700 10px/11px "Noto Sans KR",sans-serif;text-align:center}' +
+    '.ig-cmp .ig-chk{visibility:hidden}'
   document.head.appendChild(css)
   if (capMode) grid.classList.add('ig-capmode')
 
@@ -267,14 +296,23 @@
         ';left:' + (-r[0] / r[2] * 100).toFixed(3) + '%;top:' + (-r[1] / r[3] * 100).toFixed(3) + '%"></span></span></span>'
     }
     html += '<span class="ig-num ' + t.numCls + '">' + d + '</span><span class="ig-mark" aria-hidden="true">' + t.icon + '</span>'
+    if (s.chk) html += '<span class="ig-chk" aria-hidden="true">?</span>'
     b.innerHTML = html
-    b.setAttribute('aria-label', M + '월 ' + d + '일 ' + ST[s.st] + (s.st === 'part' ? ' ' + hm(s.from) + '~' + hm(s.to) : ''))
+    b.setAttribute('aria-label', M + '월 ' + d + '일 ' + ST[s.st] + (s.st === 'part' ? ' ' + hm(s.from) + '~' + hm(s.to) : '') + (s.chk ? ', 확인 필요' : ''))
     b.style.cursor = 'pointer'
     if (!btns[d]) { btns[d] = b; b.addEventListener('click', function () { openSheet(d) }) }
     return b
   }
-  function counts() {
+  var h1Base = h1 && h1.textContent
+  if (h1) h1.style.wordBreak = 'keep-all' // "않아"가 두 줄로 갈라지지 않게
+  function chkLeft() {
     var n = 0
+    for (var d = 1; d <= DAYS; d++) if (state.days[d].chk) n++
+    return n
+  }
+  function counts() {
+    var n = 0, c = chkLeft()
+    if (h1) h1.textContent = c ? c + '개 날짜는 확실하지 않아. 눌러서 확인해줘' : h1Base
     for (var d = 1; d <= DAYS; d++) if (state.days[d].st === 'unk') n++
     if (unkP) unkP.textContent = n ? '아직 일정 모르는 날 ' + n + '일. 나오면 알려줄게' : '일정 모르는 날이 생기면 알려줄게'
   }
@@ -358,6 +396,38 @@
       fullOv.querySelector('button').focus()
     })
   }
+
+  // ---------- 이대로 등록하기: 확인 안 한 "?" 날짜가 있으면 한 번만 물어본다 (막지는 않는다) ----------
+  var asked = false, ask = null
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('button, a')
+    if (!el || text(el) !== '이대로 등록하기' || asked) return
+    var n = chkLeft()
+    if (!n) return
+    e.preventDefault(); e.stopImmediatePropagation()
+    if (!ask) {
+      ask = document.createElement('div')
+      ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true')
+      ask.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(43,30,82,.55)'
+      ask.innerHTML = '<div style="width:100%;max-width:320px;background:#fff;border:2px solid #3B2A6B;box-shadow:4px 4px 0 #3B2A6B;padding:20px 16px 16px;color:#3B2A6B;font-family:\'Noto Sans KR\',sans-serif">' +
+        '<p class="ig-ask-t" style="margin:0 0 16px;font-size:16px;line-height:24px;font-weight:700;word-break:keep-all"></p>' +
+        '<div style="display:flex;gap:8px">' +
+        '<button type="button" data-a="back" style="flex:1;min-height:48px;border:2px solid #3B2A6B;background:#fff;color:#3B2A6B;font:700 15px \'Noto Sans KR\',sans-serif">확인할게</button>' +
+        '<button type="button" data-a="go" style="flex:1;min-height:48px;border:2px solid #3B2A6B;background:#7B5CD6;color:#fff;font:700 15px \'Noto Sans KR\',sans-serif">그래도 등록</button>' +
+        '</div></div>'
+      ask.addEventListener('click', function (ev) {
+        var a = ev.target.getAttribute && ev.target.getAttribute('data-a')
+        if (!a && ev.target !== ask) return
+        ask.style.display = 'none'
+        if (a === 'go') { asked = true; ask.from.click() }
+      })
+      document.body.appendChild(ask)
+    }
+    ask.from = el
+    ask.querySelector('.ig-ask-t').textContent = '확인 안 한 날짜가 ' + n + '개 있어. 그래도 등록할까?'
+    ask.style.display = 'flex'
+    ask.querySelector('[data-a="back"]').focus()
+  }, true)
 
   // ---------- 날짜 시트 (B5-S 화면을 그대로 가져와 띄운다) ----------
   var sheet = null
