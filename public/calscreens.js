@@ -140,15 +140,30 @@
   // 5글자 이상 이름은 OCR이 한 글자 빼먹거나(크리스마), 잘못 읽거나(크리스바스), 더 읽어도(크리스마습스) 잡는다
   // 날짜가 정해진 공휴일: 폰 달력은 칸이 좁아 이름이 잘려(크리스마… → "라스") 읽히기도 한다
   var FIXED = { '1-1': '신정새해첫날', '3-1': '삼일절', '5-5': '어린이날', '6-6': '현충일', '8-15': '광복절',
-    '10-3': '개천절', '10-9': '한글날', '12-24': '크리스마스이브', '12-25': '크리스마스성탄절기독탄신일' }
-  var holiGuess = false // 마지막 dropHolidays에서 공휴일 이름과 비슷한 글자(정확히 같지 않은)를 뺐는지
-  function dropHolidays(t, day) {
+    '10-3': '개천절', '10-9': '한글날', '12-24': '크리스마스이브', '12-25': '크리스마스성탄절기독탄신일', '12-31': '섣달그믐날' }
+  var holiGuess = false // 마지막 dropHolidays에서 공휴일 이름과 비슷한 글자(정확히 같지 않은)를 뺐는지 (공휴일 날짜가 아닌 칸)
+  var holiOnly = false // 마지막 dropHolidays에서 그 날짜 공휴일 이름 조각만 있어서 비웠는지 (확인 필요 아님)
+  // low: 그 칸 글자를 OCR이 거의 못 읽었는지 (CalRead.unsure의 low)
+  function dropHolidays(t, day, low) {
     var s = String(t || '')
-    holiGuess = false
-    // 그 공휴일 날짜 칸에 짧은 부스러기만 있고, 그 글자 절반 이상이 공휴일 이름에 들어 있으면 공휴일로 본다
-    var fx = FIXED[M + '-' + day], bits = s.replace(/[^가-힣]/g, '')
-    if (fx && bits.length >= 1 && bits.length <= 3 && s.replace(/[^0-9A-Za-z가-힣]/g, '').length <= 4 &&
-      bits.split('').filter(function (c) { return fx.indexOf(c) >= 0 }).length * 2 >= bits.length) { holiGuess = true; return '' }
+    holiGuess = false; holiOnly = false
+    // 공휴일 날짜 칸: 폰 달력은 칸이 좁아 이름이 잘린다 (크리스마… → "크러스", "그리스", "라스").
+    // 낱말마다 봐서, 3글자 이하이고 절반 이상이 그 공휴일 이름 글자면 공휴일 조각으로 뺀다.
+    // 남는 게 숫자 한두 자리·기호뿐이면 공휴일만 있는 칸 → 비운다 (가능).
+    // 글자를 거의 못 읽은 칸(low)이면 영문 부스러기(Qasr 등)도 뺀다. 이때는 확인 필요 배지가 그대로 남는다.
+    var fx = FIXED[M + '-' + day]
+    if (fx) {
+      var hit = false, rest = s.split(/[\s·]+/).filter(function (tk) {
+        var al = tk.replace(/[^0-9A-Za-z가-힣]/g, ''), bits = tk.replace(/[^가-힣]/g, '')
+        if (!al) return false
+        if (bits.length >= 1 && bits.length <= 3 && al.length <= 4 &&
+          bits.split('').filter(function (c) { return fx.indexOf(c) >= 0 }).length * 2 >= bits.length) { hit = true; return false }
+        if (/^\d{1,2}$/.test(al)) return false
+        if (low && /^[A-Za-z]+$/.test(al)) return false
+        return true
+      })
+      if ((hit || low) && !rest.length) { holiOnly = hit; return '' }
+    }
     HOLI.forEach(function (h) { s = s.replace(holiRe(h.split('').map(esc)), ' ') })
     HOLI_FUZZY.forEach(function (re) { var s2 = s.replace(re, ' '); if (s2 !== s) holiGuess = true; s = s2 })
     var cut = s !== String(t || '')
@@ -184,9 +199,11 @@
     var unsure = read && !ocr.none ? CalRead.unsure(ocr.pages, Y, M) : {}
     for (var d = 1; d <= DAYS; d++) {
       if (read) {
-        var rt = dropHolidays(read[d], d)
+        var rt = dropHolidays(read[d], d, unsure[d] === 'low')
         state.days[d] = rt ? fromText(rt) : { st: 'ok', text: '' }
-        if (unsure[d] || holiGuess) state.days[d].chk = unsure[d] || 'holi'
+        // 공휴일 이름 조각만 있던 칸은 확인 필요 아님 (그 칸이 잘린 경우만 남긴다)
+        var why = holiOnly && unsure[d] !== 'clip' ? null : unsure[d] || (holiGuess ? 'holi' : null)
+        if (why) state.days[d].chk = why
       }
       else if (!ocr && key === '2026-12') {
         // 캡처 없이 왔으면 Stitch 예시 그대로
