@@ -74,6 +74,7 @@ window.CalRead = (function () {
       var g = c.getContext('2d')
       g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height)
       g.drawImage(bm, 0, 0, c.width, c.height)
+      c.bars = findBars(g, c.width, c.height)
       flattenChips(g, c.width, c.height)
       return c
     })
@@ -122,6 +123,53 @@ window.CalRead = (function () {
     }
     g.putImageData(img, 0, 0)
   }
+  // 일정 막대(색칠된 칸) 찾기: 바탕과 다른 색이 가로로 길게 꽉 찬 줄들을 묶어 사각형으로.
+  // 여러 날에 걸친 일정(여행 등)은 글자가 첫날에만 있어서, 막대가 지나가는 날짜를 따로 알아야 한다.
+  // 결과: [[x0, y0, x1, y1], ...] (캡처 픽셀)
+  function findBars(g, W, H) {
+    var px = g.getImageData(0, 0, W, H).data
+    function lumAt(i) { return 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2] }
+    // 바탕 밝기: 가장 흔한 밝기
+    var hist = new Uint32Array(256)
+    for (var q = 0; q < px.length; q += 4 * 7) hist[Math.round(lumAt(q))]++
+    var bgL = 0
+    for (var v = 1; v < 256; v++) if (hist[v] > hist[bgL]) bgL = v
+    var gap = Math.max(2, Math.round(W * 0.003)), minLen = Math.round(W * 0.09)
+    var runs = []
+    for (var y = 0; y < H; y++) {
+      var row = y * W * 4, x = 0
+      var on = function (x) {
+        var i = row + x * 4, r = px[i], gg = px[i + 1], b = px[i + 2]
+        var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b)
+        return Math.abs(lumAt(i) - bgL) > 14 || (mx > 40 && (mx - mn) / mx > 0.25)
+      }
+      while (x < W) {
+        if (!on(x)) { x++; continue }
+        var x0 = x, last = x, n = 0
+        while (x < W && x - last <= gap) { if (on(x)) { last = x; n++ } x++ }
+        if (last - x0 + 1 >= minLen && n / (last - x0 + 1) > 0.7) runs.push([y, x0, last])
+        x = last + 1
+      }
+    }
+    // 위아래로 이어지는 줄끼리 묶기
+    var open = [], rects = []
+    runs.forEach(function (r) {
+      var y = r[0], m = null
+      for (var k = 0; k < open.length; k++) {
+        var o = open[k]
+        if (o.y1 >= y - 1 && Math.abs(o.x0 - r[1]) < W * 0.015 && Math.abs(o.x1 - r[2]) < W * 0.015) { m = o; break }
+      }
+      if (m) { m.y1 = y; m.x0 = Math.min(m.x0, r[1]); m.x1 = Math.max(m.x1, r[2]) }
+      else open.push({ x0: r[1], x1: r[2], y0: y, y1: y })
+      open = open.filter(function (o) { if (o.y1 < y - 1) { rects.push(o); return false } return true })
+    })
+    rects = rects.concat(open)
+    // 막대 높이: 글자 한 줄 정도 (구분선·버튼·큰 상자는 뺀다)
+    return rects.filter(function (o) {
+      var h = o.y1 - o.y0 + 1
+      return h >= Math.max(8, H * 0.008) && h <= H * 0.035 && (o.x1 - o.x0) > h * 2
+    }).map(function (o) { return [o.x0, o.y0, o.x1, o.y1] })
+  }
   // progress(0~1)
   function read(files, progress) {
     var worker, pages = [], i = 0
@@ -155,7 +203,7 @@ window.CalRead = (function () {
               })
             })
           })
-          pages.push({ w: c.width, h: c.height, words: words })
+          pages.push({ w: c.width, h: c.height, words: words, bars: c.bars || [] })
           i++
           progress(0.25 + 0.75 * i / files.length)
           return next()
@@ -334,6 +382,30 @@ window.CalRead = (function () {
         var gap = prev && Math.abs(prev.yc - w.yc) < hgt * 0.6 ? w.x0 - prev.x1 : Infinity
         return str + (i === 0 ? '' : gap < (w.y1 - w.y0) * 0.5 ? '' : ' ') + w.t
       }, '')
+    })
+    // 여러 날에 걸친 일정 막대: 막대가 칸의 절반 이상 지나가는 날짜는 모두 일정 있음.
+    // 글자는 막대 안에서 읽힌 것(보통 첫날 칸)을 그대로 쓰고, 없으면 '일정 있음'
+    ;(pg.bars || []).forEach(function (b) {
+      var yc = (b[1] + b[3]) / 2, r = Math.floor((yc - top) / rowH)
+      if (r < 0 || r > lastWeek) return
+      if (yc - (top + r * rowH) < rowH * 0.3) return // 날짜 숫자 줄(오늘 표시 등)은 막대가 아니다
+      var c0 = Math.max(0, Math.floor((b[0] - left) / colW)), c1 = Math.min(6, Math.floor((b[2] - left) / colW))
+      var span = []
+      for (var c = c0; c <= c1; c++) {
+        var cl = left + c * colW, cover = Math.min(b[2], cl + colW) - Math.max(b[0], cl)
+        if (cover < colW * 0.5) continue
+        var d = r * 7 + c - off + 1
+        if (d >= 1 && d <= days) span.push(d)
+      }
+      if (span.length < 2) return
+      var inside = W.filter(function (w) { return w.xc >= b[0] && w.xc <= b[2] && w.yc >= b[1] - hgt * 0.3 && w.yc <= b[3] + hgt * 0.3 && inl.indexOf(w) < 0 })
+        .sort(function (a, b) { return a.x0 - b.x0 }).map(function (w) { return w.t }).join(' ').replace(/[^0-9A-Za-z가-힣:~\-./() ]/g, '').trim()
+      var label = inside || '일정 있음'
+      span.forEach(function (d) {
+        if (!txt[d]) txt[d] = label
+        else if (txt[d].indexOf(label) < 0 && !inside) return
+        else if (txt[d].indexOf(label) < 0) txt[d] += ' ' + label
+      })
     })
     // 날짜별 칸 (캡처 크기 대비 비율 x, y, w, h)
     var cells = {}
