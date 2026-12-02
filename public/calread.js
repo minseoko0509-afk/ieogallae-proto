@@ -397,6 +397,11 @@ window.CalRead = (function () {
       if (b[3] - b[1] > rowH * 0.9) return // 칸보다 큰 덩어리(버튼, 그림)는 일정이 아니다
       if (b[1] < top + r * rowH + rowH * 0.12 + hgt * 0.6) return // 날짜 숫자 줄(오늘 표시 등)은 막대가 아니다
       var c0 = Math.max(0, Math.floor((b[0] - left) / colW)), c1 = Math.min(6, Math.floor((b[2] - left) / colW))
+      // 키 큰 덩어리(쌓인 칩, 사진 칩)는 날짜 칸 한 칸에 딱 맞을 때만. 아이폰의 '오늘' 같은 떠 있는 버튼은 칸과 어긋난다
+      if (b[3] - b[1] > hgt * 2.2) {
+        var cl0 = left + Math.round((b[0] - left) / colW) * colW
+        if (Math.abs(b[0] - cl0) > colW * 0.2 || b[2] - b[0] > colW * 1.2) return
+      }
       var span = []
       for (var c = c0; c <= c1; c++) {
         var cl = left + c * colW, cover = Math.min(b[2], cl + colW) - Math.max(b[0], cl)
