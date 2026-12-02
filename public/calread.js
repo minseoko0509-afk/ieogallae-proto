@@ -129,23 +129,19 @@ window.CalRead = (function () {
   function findBars(g, W, H) {
     var px = g.getImageData(0, 0, W, H).data
     function lumAt(i) { return 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2] }
-    // 바탕색: 가장 흔한 색 (4단계씩 묶어서 센다)
-    var hist = {}, bgK = null
-    for (var q = 0; q < px.length; q += 4 * 7) {
-      var key = (px[q] >> 2) + ',' + (px[q + 1] >> 2) + ',' + (px[q + 2] >> 2)
-      hist[key] = (hist[key] || 0) + 1
-      if (!bgK || hist[key] > hist[bgK]) bgK = key
-    }
-    var bg = bgK.split(',').map(function (v) { return +v * 4 + 2 })
-    // 칩 사이 틈(몇 px)은 끊어야 날짜별 칸이 붙지 않는다. 칩 안 글자도 바탕과 다른 색이라 틈이 거의 없다
-    var gap = 2, minLen = Math.round(W * 0.09)
+    // 바탕 밝기: 가장 흔한 밝기
+    var hist = new Uint32Array(256)
+    for (var q = 0; q < px.length; q += 4 * 7) hist[Math.round(lumAt(q))]++
+    var bgL = 0
+    for (var v = 1; v < 256; v++) if (hist[v] > hist[bgL]) bgL = v
+    var gap = Math.max(2, Math.round(W * 0.003)), minLen = Math.round(W * 0.09)
     var runs = []
     for (var y = 0; y < H; y++) {
       var row = y * W * 4, x = 0
-      // 바탕과 색이 조금이라도 다르면 칸 (연보라·연파랑 같은 옅은 칩도)
       var on = function (x) {
-        var i = row + x * 4
-        return Math.max(Math.abs(px[i] - bg[0]), Math.abs(px[i + 1] - bg[1]), Math.abs(px[i + 2] - bg[2])) > 16
+        var i = row + x * 4, r = px[i], gg = px[i + 1], b = px[i + 2]
+        var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b)
+        return Math.abs(lumAt(i) - bgL) > 14 || (mx > 40 && (mx - mn) / mx > 0.25)
       }
       while (x < W) {
         if (!on(x)) { x++; continue }
@@ -171,9 +167,7 @@ window.CalRead = (function () {
     // 막대 높이: 글자 한 줄 정도 (구분선·버튼·큰 상자는 뺀다)
     return rects.filter(function (o) {
       var h = o.y1 - o.y0 + 1
-      // 삼성 캘린더처럼 글자 없이 얇은 색 선만 있는 경우도 (구분선 1~3px은 뺀다).
-      // 칩이 촘촘히 쌓이면 한 덩어리로 묶이고, 사진 칩(투두메이트)도 키가 크다: 높이 상한은 칸 높이를 아는 page()에서
-      return h >= Math.max(5, H * 0.0035) && h <= H * 0.2
+      return h >= Math.max(8, H * 0.008) && h <= H * 0.035 && (o.x1 - o.x0) > h * 2
     }).map(function (o) { return [o.x0, o.y0, o.x1, o.y1] })
   }
   // progress(0~1)
@@ -389,13 +383,12 @@ window.CalRead = (function () {
         return str + (i === 0 ? '' : gap < (w.y1 - w.y0) * 0.5 ? '' : ' ') + w.t
       }, '')
     })
-    // 일정 칩·막대·선: 칸의 절반 이상 지나가는 날짜는 모두 일정 있음 (여러 날 일정, 글자를 못 읽은 칩, 삼성의 색 선).
+    // 여러 날에 걸친 일정 막대: 막대가 칸의 절반 이상 지나가는 날짜는 모두 일정 있음.
     // 글자는 막대 안에서 읽힌 것(보통 첫날 칸)을 그대로 쓰고, 없으면 '일정 있음'
     ;(pg.bars || []).forEach(function (b) {
       var yc = (b[1] + b[3]) / 2, r = Math.floor((yc - top) / rowH)
       if (r < 0 || r > lastWeek) return
-      if (b[3] - b[1] > rowH * 0.9) return // 칸보다 큰 덩어리(버튼, 그림)는 일정이 아니다
-      if (b[1] < top + r * rowH + rowH * 0.12 + hgt * 0.6) return // 날짜 숫자 줄(오늘 표시 등)은 막대가 아니다
+      if (yc - (top + r * rowH) < rowH * 0.3) return // 날짜 숫자 줄(오늘 표시 등)은 막대가 아니다
       var c0 = Math.max(0, Math.floor((b[0] - left) / colW)), c1 = Math.min(6, Math.floor((b[2] - left) / colW))
       var span = []
       for (var c = c0; c <= c1; c++) {
@@ -404,13 +397,14 @@ window.CalRead = (function () {
         var d = r * 7 + c - off + 1
         if (d >= 1 && d <= days) span.push(d)
       }
-      if (!span.length) return
+      if (span.length < 2) return
       var inside = W.filter(function (w) { return w.xc >= b[0] && w.xc <= b[2] && w.yc >= b[1] - hgt * 0.3 && w.yc <= b[3] + hgt * 0.3 && inl.indexOf(w) < 0 })
         .sort(function (a, b) { return a.x0 - b.x0 }).map(function (w) { return w.t }).join(' ').replace(/[^0-9A-Za-z가-힣:~\-./() ]/g, '').trim()
       var label = inside || '일정 있음'
       span.forEach(function (d) {
-        if (!txt[d]) txt[d] = label // 글자를 못 읽은 칩·선만 있는 날도 일정 있음
-        else if (span.length > 1 && inside && txt[d].indexOf(label) < 0) txt[d] += ' ' + label
+        if (!txt[d]) txt[d] = label
+        else if (txt[d].indexOf(label) < 0 && !inside) return
+        else if (txt[d].indexOf(label) < 0) txt[d] += ' ' + label
       })
     })
     // 날짜별 칸 (캡처 크기 대비 비율 x, y, w, h)
